@@ -1,0 +1,20 @@
+# Compiled binaries and build directory
+hexode_cpu
+hexode_gpu
+hexode_train
+hexode_selfplay
+build/
+*.o
+
+# Generated training outputs & checkpoints
+weights/retrained*.bin
+weights/smoke*.bin
+*.s7ck
+*.s8ck
+
+# Local match outputs & Python caches
+__pycache__/
+*.pyc
+*.pyo
+match_*.csv
+.DS_Store

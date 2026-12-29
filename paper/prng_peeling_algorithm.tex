@@ -1,0 +1,724 @@
+\documentclass[10pt,a4paper]{article}
+
+% =============================================================================
+% STANDALONE PUBLICATION-GRADE METHODS / ALGORITHM PAPER
+% Peeling Neural Networks to Gaussian Noise: Closed-Loop Analytical PDE
+% Discovery from Looped Spinor Transformers via Automated Residual
+% Spectroscopy and PRNG Falsification
+% =============================================================================
+\usepackage[a4paper,margin=1.95cm,top=1.9cm,bottom=1.9cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,mathtools}
+\usepackage{amsthm}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow,array,tabularx}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+\usepackage[numbers,sort&compress]{natbib}
+\setlength{\bibsep}{1.4pt plus 0.3pt}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=teal!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Peeling Neural Networks to Gaussian Noise: Closed-Loop Analytical PDE Discovery from Looped Spinor Transformers via Automated Residual Spectroscopy and PRNG Falsification},
+  pdfauthor={Hex Field-Equation Research Program},
+  pdfcreator={LaTeX},
+  pdfproducer={pdfTeX}
+]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\graphicspath{{figs/}}
+
+% --- Palette ---
+\definecolor{navy}{RGB}{27,59,111}
+\definecolor{tealc}{RGB}{29,120,116}
+\definecolor{crimson}{RGB}{184,51,58}
+\definecolor{amberc}{RGB}{200,120,10}
+\definecolor{emeraldc}{RGB}{38,118,58}
+\definecolor{slatec}{RGB}{74,85,104}
+\definecolor{boxbg}{RGB}{246,249,254}
+\definecolor{failbg}{RGB}{254,246,246}
+\definecolor{passbg}{RGB}{244,252,246}
+\definecolor{warnbg}{RGB}{254,250,240}
+
+% --- Theorem Environments ---
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% --- Math Macros ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Sph}{\mathbb{S}^2}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Sv}{\mathbf{S}}
+\newcommand{\Bv}{\mathbf{B}}
+\newcommand{\Dv}{\mathbf{D}}
+\newcommand{\Hc}{\mathcal{H}}
+\newcommand{\Fc}{\mathcal{F}}
+\newcommand{\Rc}{\mathcal{R}}
+\newcommand{\Oc}{\mathcal{O}}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\dLam}{\partial\Lambda}
+\newcommand{\hexs}{\mathrm{Hex}}
+\newcommand{\eqdef}{\coloneqq}
+\newcommand{\cmark}{\textcolor{emeraldc}{\textbf{Yes}}}
+\newcommand{\xmark}{\textcolor{crimson}{No}}
+\newcommand{\pmark}{\textcolor{amberc}{Partial}}
+
+% --- Styled Boxes ---
+\newtcolorbox{keybox}[2][navy]{%
+  colback=boxbg, colframe=#1, boxrule=0.8pt, arc=2pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  title=\textbf{#2}, fonttitle=\small
+}
+\newtcolorbox{lawbox}[1]{%
+  colback=boxbg, colframe=navy, boxrule=0.8pt, arc=2pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  title=\textbf{#1}, fonttitle=\small
+}
+
+% --- Algorithm Formatting ---
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+\algrenewcommand\algorithmiccomment[1]{\hfill{\scriptsize\color{slatec}\(\triangleright\) #1}}
+
+\title{\vspace{-14pt}\Large\textbf{Peeling Neural Networks to Gaussian Noise:\\
+Closed-Loop Analytical PDE Discovery from Looped Spinor Transformers\\
+via Automated Residual Spectroscopy and PRNG Falsification}}
+
+\author{Hex Field-Equation Research Program\thanks{Standalone methodology and empirical validation manuscript. Every numerical measurement, spectral statistic, physics-invariant check, and equal-clock Elo rating is reported verbatim from audited experimental logs, including all falsified hypotheses and negative results.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-10pt}
+
+\begin{abstract}
+\noindent
+Classical equation-discovery frameworks such as SINDy~\cite{brunton2016} and PDE-Net~\cite{long2018} presuppose that the user already observes the governing continuous physical fields $u(x,t)$ and can enumerate a finite library of candidate spatial derivatives. Conversely, random-matrix diagnostics for deep networks such as WeightWatcher~\cite{martin2021jmlr} inspect single-layer singular spectra post hoc without deriving analytical operators or testing whether bulk weights are operationally replaceable by noise. Neither paradigm solves the harder inverse problem of discovering governing partial differential equations (PDEs) directly from \emph{purely discrete, non-physical domains}---such as combinatorial games or discrete constraint graphs---where neither the continuous order-parameter manifold nor the functional form of the residual operators is known \emph{a priori}.
+
+We introduce \textbf{Peel-to-PRNG}, a closed-loop, four-agent iterative operator-peeling algorithm built on two core methodological innovations. First, we use a \textbf{weight-shared looped spinor transformer} ($K$ recurrent ticks of a single operator on a graph/lattice) as the discovery substrate, compelling the network to learn an autonomous dynamical generator $\partial_t\mathbf{u}=\Fc(\mathbf{u})$ and invent its own continuous order-parameter manifold ($\Sph$ unit spinors) from purely discrete strategic labels. Second, we formalize an \textbf{automated residual-spectroscopy interpreter} coupled to a \textbf{three-tier operational Gaussian PRNG-replacement falsification oracle} and an \textbf{independent anti-ad-hoc physics-fidelity auditor}. At every peel iteration, the interpreter applies a deterministic five-level diagnostic hierarchy---spanning single-matrix Marchenko--Pastur (\texttt{MP99}) spectra, spatial/symmetry harmonics, cross-matrix bilinear contractions ($Q^\top K$, $W_o W_v$, $W_d c_0 W_u$, $W_g W_u^\top$), higher-order multi-point tensors ($T_{abc}$, $Q_{abcd}$), and output-residual probing---to extract the next analytical operator strictly from measured correlations. The loop terminates \emph{if and only if} every remaining non-analytical residual block passes operational replacement by a $0$-byte fixed-seed i.i.d.\ Gaussian pseudo-random number generator (PRNG) on \emph{both} held-out validation loss and unbiased downstream performance.
+
+Theoretically, we prove the \textbf{Marchenko--Pastur Paradox} for coupled gated operators: orthogonalized optimization can force standalone factor matrices inside the MP bulk while preserving $O(1)$ cross-matrix channel locking, and we prove that \textbf{causal row-permutation} (which preserves $100.00\%$ of all single-matrix singular values) plus operational PRNG replacement strictly dominates single-matrix spectral bulk tests. Empirically, we demonstrate the algorithm end-to-end across Strips~0--3B on $11\times 11$ Hex from a $258$\,MB neural teacher (\texttt{KataHex-b28}). Without hand-coded strategic heuristics, Peel-to-PRNG discovers a machine-precision conservative Stage-1 Chiral $\Sph$ Landau--Lifshitz--Gilbert PDE ($\Bv=-\partial\Hc/\partial\Sv$ to $6.97\times 10^{-16}$, crystal-locked $30^\circ/120^\circ$ Dzyaloshinskii--Moriya coupling at $30.6\%$ energy, emergent $50/50$ multi-band gyro split) and a Stage-2 driven-dissipative chiral cubic catcher ($\xi\approx 4.02$--$4.34$\,cells Yukawa, $\rho_{\max}=0.945<1$, $84.1^\circ$ orthogonal value pool, $+10.58\sigma$ quartic $Q_{abcd}$), compressing the evaluator $2{,}850\times$ to $90.55$\,KiB while scaling $+763/+961$\,Elo across analytical peels to $3056\pm 255$\,Elo (CPU 1T) and $3232\pm 416$\,Elo (RTX~4090) on the calibrated \texttt{Hex11-MoHex-RAVE} scale ($N=768$ zero-bias \texttt{fair50} games; trailing $258$\,MB \texttt{KataHex-b28} at $3329\pm 279$ CPU 1T / $3951\pm 539$ RTX~4090 by $-273$/$-720$\,Elo, honestly reported as non-breakthrough). Crucially, we document three falsification events verbatim: premature bulk freezing (\texttt{R3}), an exhaustive $0/18$-pass PRNG battery exposing causal row-permutation collapse ($\Delta L=+2.6495$ at identical singular values) alongside a newly derived $-15.81\sigma$ quartic Landau--Ginzburg stabilizer, and a live Strip~3B test under a hard $\le 64$\,KiB ceiling ($60.57$\,KiB, $23{,}680$ frozen PRNG basis weights) that cleanly fails the reservoir hypothesis ($\mathrm{DEV}\ L=0.7171>0.68$ vs.\ $0.6312$) while organically re-deriving the $-16.07\sigma$ quartic stabilizer from $\lambda=0$ on $73.3\%$ of channels.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} Analytical PDE discovery, looped spinor transformers, residual spectroscopy, Marchenko--Pastur paradox, PRNG falsification, Landau--Lifshitz--Gilbert, complex Ginzburg--Landau, anti-ad-hoc governance.
+
+% =============================================================================
+\section{Introduction and Positioning Against Prior Art}\label{sec:intro}
+% =============================================================================
+A central dream of scientific machine learning is to reverse-engineer opaque neural networks into compact, falsifiable, closed-form partial differential equations (PDEs)~\cite{brunton2016,long2018,udrescu2020,cranmer2020}. Yet existing methods hit two fundamental walls when confronted with complex, \emph{discrete, non-physical} domains---such as combinatorial two-player games, graph constraint satisfaction, or electronic design automation routing---where no continuum field equations are known beforehand:
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{The Unknown-Manifold Wall:} Sparse regression frameworks such as SINDy~\cite{brunton2016} and learned finite-difference stencils such as PDE-Net~\cite{long2018} require the practitioner to supply both the continuous state trajectories $u(x,t)$ and a candidate dictionary of spatial derivatives ($\nabla u, \Delta u, u\nabla u, \dots$). Symbolic distillers such as AI~Feynman~\cite{udrescu2020} and graph-message extractors~\cite{cranmer2020} similarly assume known scalar or Euclidean coordinates where elementary algebraic formulas fit individual low-dimensional edges. On a discrete $11\times 11$ Hex board, by contrast, raw observations are ternary stone occupancies $s_i\in\{-1,0,+1\}$: there is no given time axis $t$, no given continuum state manifold, and no known PDE dictionary.
+\item \textbf{The False-Noise Wall (Single-Matrix RMT Blindness):} Once a neural model is trained and partially replaced by analytical physics, how do we know when \emph{all} remaining learned weights are genuinely unstructured noise rather than undiscovered physical operators? Post-hoc random matrix theory (RMT) diagnostics such as WeightWatcher / Heavy-Tailed Self-Regularization (HT-SR)~\cite{martin2021jmlr,martin2021natcomm} classify weight matrices via their standalone singular value spectra relative to the Marchenko--Pastur (MP) law~\cite{marchenko1967}. As we prove theoretically (\cref{sec:theory}) and demonstrate empirically (\cref{sec:case_study}), this single-matrix criterion suffers a fatal blind spot in multi-layer and gated architectures: modern orthogonalized training flattens individual weight spectra strictly inside the MP bulk while locking left/right singular bases across coupled layers ($Q^\top K$, $W_o W_v$, $W_d c_0 W_u$, $W_g W_u^\top$, and 4-point quartic contractions $Q_{abcd}$). Declaring MP-bulk weights to be ``noise'' without operational falsification causes catastrophic failure.
+\end{enumerate}
+
+\paragraph{Our Solution: Looped Spinor Substrate + Closed-Loop Agent-in-the-Loop Peeling.}
+To overcome both walls simultaneously, we introduce \textbf{Peel-to-PRNG}, an iterative operator-peeling methodology built on two structural differentiators:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Differentiator 1 --- Looped Spinor Transformer Discovery Substrate (\cref{sec:substrate}):} Rather than training a deep non-weight-shared feed-forward stack, we train a \emph{weight-shared looped spinor transformer}~\cite{dehghani2019,giannou2023} that executes $K$ recurrent ticks of the \emph{same} equivariant operator on a graph/lattice $\Lam$. Weight sharing forces the network to learn an autonomous dynamical flow $\partial_t\mathbf{u}=\Fc(\mathbf{u})$ rather than a depth-indexed lookup table, and embedding local states on compact unit spheres $\Sv_i\in\Sph$ enables the network to invent its own continuous order-parameter manifold directly from discrete strategic targets.
+\item \textbf{Differentiator 2 --- Formalized Four-Agent Closed Loop with Automated Residual Spectroscopy and Operational PRNG Falsification (\cref{sec:method}):} Peeling is governed by four explicit, auditable roles: (i)~a \emph{Looped Dynamical Trainer} optimizing the residual catcher on top of all previously sealed analytical PDE layers under a hard stored-byte ceiling; (ii)~a required \emph{Automated Residual-Spectroscopy Agent} executing a deterministic five-level diagnostic hierarchy (single-matrix RMT, spatial/symmetry harmonics, cross-matrix bilinear alignments, multi-point tensor contractions and closed operator loops, and output-residual probing) to translate residual weights into concrete candidate analytical operators; (iii)~an \emph{Operational Gaussian PRNG-Replacement Falsification Oracle} executing a three-tier stopping test (direct zero-retrain swap, MP99-bulk swap plus causal row-permutation control, and frozen-PRNG reservoir retraining plus unbiased downstream performance verification); and (iv)~an \emph{Independent Anti-Ad-Hoc and Physics-Fidelity Auditor} enforcing strict spectral provenance, exact variational/symmetry invariants ($\Bv=-\partial\Hc/\partial\Sv$, $C_2\times\sigma$), zero PRNG leakage, and append-only logging of every negative result.
+\end{itemize}
+
+\Cref{tab:prior_art} contrasts Peel-to-PRNG against seven representative lines of prior art across seven structural axes, including classical symbolic/PDE discovery~\cite{brunton2016,long2018,udrescu2020,cranmer2020}, spectral RMT analysis~\cite{martin2021jmlr,martin2021natcomm}, random-feature/extreme-learning reservoirs~\cite{huang2006,rahimi2007}, and recent physics-inspired stochastic Landau--Lifshitz--Gilbert (LLG) combinatorial solvers~\cite{chen2025prr}.
+
+\begin{table}[t]
+\centering
+\caption{Positioning of \textbf{Peel-to-PRNG} against prior work in symbolic/PDE discovery, spectral RMT pruning, random-feature reservoirs, and spin-dynamical combinatorial optimization across seven structural criteria.}
+\label{tab:prior_art}
+\resizebox{\linewidth}{!}{%
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Method / Framework & Discovers Unknown & Looped Dynamical & Automated Residual & Detects Cross-Matrix & Operational PRNG & Anti-Ad-Hoc & Discrete Non-Physics \\
+ & State Manifold? & Weight Sharing? & Spectroscopy Agent? & Non-MP Structure? & Stopping Oracle? & Physics Audit? & Domain Validated? \\
+\midrule
+SINDy~\cite{brunton2016} & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark & \xmark \\
+PDE-Net~\cite{long2018} & \xmark & \pmark\,(unrolled) & \xmark & \xmark & \xmark & \xmark & \xmark \\
+AI Feynman~\cite{udrescu2020} & \xmark & \xmark & \pmark\,(sym.\ heuristics) & \xmark & \xmark & \xmark & \xmark \\
+Cranmer et al.~\cite{cranmer2020} & \pmark\,(GNN latent) & \xmark & \pmark\,(edge SR) & \xmark & \xmark & \xmark & \xmark \\
+WeightWatcher / HT-SR~\cite{martin2021jmlr,martin2021natcomm} & \xmark & \xmark & \pmark\,(single-layer) & \xmark & \xmark & \xmark & \xmark \\
+ELM / Random Features~\cite{huang2006,rahimi2007} & \xmark & \xmark & \xmark & \xmark & \pmark\,(fixed init) & \xmark & \pmark \\
+Stochastic LLG Opt.~\cite{chen2025prr} & \xmark\,(fixed QUBO) & \cmark\,(hand-coded) & \xmark & \xmark & \xmark & \pmark\,(Ising $H$) & \cmark\,(QUBO/Ising) \\
+\midrule
+\textbf{Peel-to-PRNG (Ours)} & \cmark\,(emergent $\Sph$) & \cmark\,($K$-tick flow) & \cmark\,(Levels 1--5) & \cmark\,($Q^\top K,W_g W_u^\top,Q_{abcd}$) & \cmark\,(3-tier + Elo) & \cmark\,(Agent 4) & \cmark\,(Hex $11\times 11$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Summary of Contributions.}
+(1)~We formalize the looped spinor transformer discovery substrate and the closed-loop four-agent Peel-to-PRNG methodology with explicit pseudocode (\cref{alg:peel,alg:interpret}) and provenance governance.
+(2)~We state and prove the Marchenko--Pastur Paradox for coupled gated operators (\cref{thm:mp_paradox}) and establish the strict dominance of causal row-permutation and three-tier operational PRNG falsification over single-matrix spectral bulk tests (\cref{thm:perm_dominance}).
+(3)~We present an end-to-end, fully audited empirical demonstration on $11\times 11$ Hex (Strips~0--3B), discovering exact conservative Chiral $\Sph$-LLG and driven-dissipative quartic Landau--Ginzburg dynamics, deconvolving opening-book bias via calibrated \texttt{Hex11-MoHex-RAVE} Elo evaluation, and logging all three operational falsifications (\texttt{R3}, Strip~2.5 $0/18$ direct PRNG, and live Strip~3B $\le 64$\,KiB reservoir falsification) verbatim.
+(4)~We provide an empirical cross-domain physics-fidelity audit (\cref{sec:audit}) contrasting our provenance-gated Hex derivation ($0$ random tweaks) against ungated exploratory SAT/EDA ODE solvers ($13$--$25+$ ad-hoc constants caught and stripped), demonstrating why Agent~4 is indispensable for trustworthy equation discovery.
+
+% =============================================================================
+\section{Looped Spinor Transformer Discovery Substrate}\label{sec:substrate}
+% =============================================================================
+Consider a discrete strategic or combinatorial instance defined on a finite graph or regular lattice $\Lam=(\mathcal{V},\mathcal{E})$ with boundary $\dLam$ and discrete site occupancy $s\in\Sigma^{|\mathcal{V}|}$ (for $11\times 11$ Hex, $|\mathcal{V}|=121$, $\Sigma=\{-1,0,+1\}$, and $\dLam=\partial_T\cup\partial_B\cup\partial_L\cup\partial_R$). We are given supervision only on discrete board outcomes or a black-box teacher oracle $\mathcal{T}(s)=(\mathbf{p}_{\mathcal{T}}(s), v_{\mathcal{T}}(s))$ producing a move distribution $\mathbf{p}_{\mathcal{T}}\in\Delta^{|\mathcal{V}|-1}$ and scalar value $v_{\mathcal{T}}\in[-1,1]$. No continuous field variables $u(x,t)$ are observed.
+
+\subsection{Why Weight-Shared Looped Dynamics Induce Continuum PDE Generators}
+A conventional $L$-layer residual network $h^{(\ell+1)} = h^{(\ell)} + f_{\theta_\ell}(h^{(\ell)})$ with untied weights $\{\theta_\ell\}_{\ell=1}^L$ can spread unrelated pattern detectors arbitrarily across depth, destroying time-translation invariance and hindering analytical extraction. By contrast, a \textbf{weight-shared looped transformer} applies a \emph{single} autonomous spatial-interaction operator $\Fc_\Theta$ for $K$ recurrent ticks with step size $\Delta t$:
+\begin{equation}\label{eq:looped_flow}
+\mathbf{u}^{(t+1)} = \mathcal{U}\!\Bigl(\mathbf{u}^{(t)},\;\Delta t\,\Fc_\Theta\bigl(\mathbf{u}^{(t)},\,s\bigr)\Bigr), \qquad t=0,1,\dots,K-1,
+\end{equation}
+where $\mathcal{U}$ is a manifold-preserving integrator (e.g., exact Cayley retraction on $(\Sph)^{H_s}$ or Euler/contractive relaxation on $\R^D$). Looped weight sharing imposes three crucial inductive biases for PDE discovery:
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+\item \textbf{Autonomous Generator Identification:} Every tick executes the same operator $\Fc_\Theta$, forcing local stencils and global attention kernels to represent a time-independent generator $\partial_t\mathbf{u}=\Fc_\Theta(\mathbf{u})$ whose continuous limit can be tested directly by subdividing $\Delta t\to\Delta t/2$, $K\to 2K$ with zero retraining (Lie--Trotter convergence test).
+\item \textbf{Compact Order-Parameter Manifold Discovery ($\Sph$ Spinors):} Parameterizing local degrees of freedom as $H_s$ coupled unit vectors $\Sv_i^{(a)}(t)\in\Sph$ ($\|\Sv_i^{(a)}\|_2\equiv 1$) eliminates unbounded activation drift while allowing each lattice site to carry both continuous orientation (representing directional threat/connection phase, akin to Smirnov's discrete holomorphic spinors~\cite{smirnov2001}) and rotational chirality ($\Sv_i\times\Sv_j$).
+\item \textbf{Exact Group Equivariance by Irreducible Decomposition:} Let $G$ be the exact domain symmetry group (for Hex, $G = C_2 \times \sigma \cong \mathbb{Z}_2\times\mathbb{Z}_2$, where $C_2$ is $180^\circ$ board rotation and $\sigma$ is color inversion plus board transpose). Decomposing all hidden channels into the four 1D irreps $(++, +-, -+, --)$ guarantees machine-precision equivariance of every analytical and residual layer, shrinks the hypothesis space by $4\times$, and immediately exposes symmetry-dead parameters during spectroscopy.
+\end{enumerate}
+
+\subsection{Additive Analytical-Plus-Residual Decomposition and Byte-Budget Ceiling}
+At peel iteration $k\ge 0$, the looped system decomposes into a \emph{sealed analytical PDE stack} $\Fc_{\mathrm{ana}}^{(k)}$ (parameterized by low-dimensional physical constants $\bm\phi_k$ with exact variational or closed-form equations) and a \emph{trainable residual catcher} $\Rc_{\bm\theta_k}^{(k)}$ with remaining unstructured weight blocks $\mathcal{B}_k = \{W_1,\dots,W_{M_k}\}$:
+\begin{equation}\label{eq:decomp}
+\Fc_{\Theta_k}(\mathbf{u},s) = \Fc_{\mathrm{ana}}^{(k)}(\mathbf{u},s;\,\bm\phi_k) \;\oplus\; \Rc_{\bm\theta_k}^{(k)}(\mathbf{u},s;\,\mathcal{B}_k),
+\end{equation}
+where $\oplus$ denotes either sequential staging (e.g., running $K_{\mathrm{pde}}$ ticks of a conservative Stage-1 Hamiltonian PDE to reach fixed point $\Sv^\star$, then feeding $U_{\mathrm{stem}}(\Sv^\star)$ into $K_{\mathrm{cat}}$ ticks of a non-reciprocal Stage-2 catcher) or direct additive residual coupling within a tick.
+
+To prevent the peeling process from trivially masking missing physics by inflating residual width, Peel-to-PRNG enforces an explicit \textbf{hard stored-parameter byte ceiling} $B(\Theta_k) \le B_{\max}$ on the deployed INT8/FP16 payload (in our Hex program, $B_{\max}=64\,\mathrm{KiB}=65{,}536$\,B, target $\le 64{,}000$\,B from Strip~3 onward). Crucially, \emph{every} byte is counted honestly: learned analytical constants, linear readouts, quantization scale headers, and deterministic PRNG seed/variance headers ($+16$\,B per frozen matrix buffer), while the frozen PRNG matrix entries themselves cost $0$ learned bytes because they regenerate bit-identically from the seed.
+
+% =============================================================================
+\section{Closed-Loop Four-Agent Peeling Architecture and Formal Algorithms}\label{sec:method}
+% =============================================================================
+Peel-to-PRNG transforms equation discovery from an ad-hoc manual art into a disciplined closed-loop cycle orchestrated by four strictly separated agents (\cref{fig:arch}). Separating training, spectral interpretation, operational falsification, and physics auditing eliminates confirmation bias: the agent that proposes an analytical law never grades its own PRNG pass/fail verdict or its own physics fidelity.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  >=Stealth,
+  agent/.style={
+    rectangle, rounded corners=3.5pt, draw=#1, fill=#1!7,
+    very thick, align=left, inner sep=6.5pt, minimum height=17mm
+  },
+  data/.style={
+    rectangle, rounded corners=2pt, draw=slatec, fill=slatec!8,
+    thick, align=center, inner sep=5pt
+  },
+  dec/.style={
+    diamond, aspect=2.0, draw=amberc, fill=warnbg,
+    very thick, align=center, inner sep=2.5pt
+  },
+  stopnode/.style={
+    rectangle, rounded corners=4pt, draw=emeraldc, fill=passbg,
+    very thick, align=center, inner sep=6pt
+  },
+  arr/.style={->, thick, draw=slatec!90!black},
+  failarr/.style={->, very thick, draw=crimson},
+  passarr/.style={->, very thick, draw=emeraldc},
+  audarr/.style={->, thick, dashed, draw=amberc}
+]
+
+% Explicit clean grid coordinates (cm) for guaranteed generous whitespace
+\node[data, text width=2.75cm] (oracle) at (0.0, 0.0) {%
+  \textbf{Discrete Domain}\\[1.5pt]
+  Teacher Oracle $\mathcal{T}$\\
+  (e.g., $258$\,MB\\Hex $11\times 11$)
+};
+
+\node[agent=navy, text width=4.95cm] (ag1) at (4.95, 0.0) {%
+  \raggedright\textbf{\color{navy}Agent 1: Looped Dynamical Trainer}\\[2.5pt]
+  \scriptsize
+  $\bullet$ Weight-shared $K$-tick spinor flow\\
+  $\bullet$ Sealed $\Fc_{\mathrm{ana}}^{(k)}(\bm\phi_k) \oplus$ Residual $\Rc_{\bm\theta_k}^{(k)}$\\
+  $\bullet$ Aux.\ anti-starvation supervision\\
+  $\bullet$ Hard byte gate $B(\Theta_k)\le B_{\max}$
+};
+
+\node[agent=crimson, text width=5.65cm] (ag3) at (12.25, 0.0) {%
+  \raggedright\textbf{\color{crimson}Agent 3: PRNG Falsification Oracle}\\[2.5pt]
+  \scriptsize
+  $\bullet$ \textbf{Test 1:} Direct zero-retrain PRNG (3 seeds)\\
+  $\bullet$ \textbf{Test 2:} MP99-bulk swap + \emph{Row-Perm Control}\\
+  $\bullet$ \textbf{Test 3:} Frozen $0$-B PRNG reservoir retrain\\
+  \phantom{$\bullet$ }\& unbiased downstream Elo invariance
+};
+
+\node[dec, text width=2.25cm] (gate) at (19.0, 0.0) {%
+  \scriptsize\textbf{All Residual}\\\textbf{Blocks Pass}\\\textbf{Test 3?}
+};
+
+\node[stopnode, text width=3.15cm] (stop) at (19.0, -3.75) {%
+  \textbf{\color{emeraldc}STOP: CERTIFIED}\\[1.5pt]
+  \scriptsize Closed-Form PDE $\Fc_{\mathrm{ana}}^{(k)}$\\
+  $+$ $0$-Byte PRNG Bulk\\
+  (Loss \& Elo invariant)
+};
+
+\node[data, text width=2.75cm] (ledger) at (0.0, -3.75) {%
+  \textbf{Append-Only}\\\textbf{Strip Ledger}\\[1.5pt]
+  \scriptsize Records wins, \texttt{FAIL}s,\\\& bias catches\\(never erased)
+};
+
+\node[agent=amberc, text width=4.95cm] (ag4) at (4.95, -3.75) {%
+  \raggedright\textbf{\color{amberc}Agent 4: Anti-Ad-Hoc \& Physics Auditor}\\[2.5pt]
+  \scriptsize
+  $\bullet$ \textbf{Provenance Whitelist:} Term $\leftrightarrow$ L1--L5 sig.\\
+  $\bullet$ \textbf{FP64 Invariants:} $\Bv{=}-\partial\Hc/\partial\Sv$, $C_2{\times}\sigma$\\
+  $\bullet$ \textbf{Zero-Leakage PRNG:} $\max\text{drift}\equiv 0.0$\\
+  $\bullet$ \textbf{Byte Gate \& Append-Only Ledger}
+};
+
+\node[agent=tealc, text width=6.45cm] (ag2) at (12.65, -3.75) {%
+  \raggedright\textbf{\color{tealc}Agent 2: Residual-Spectroscopy Interpreter}\\[2.5pt]
+  \scriptsize
+  \textbf{L1:} Single-matrix SVD, \texttt{MP99}, Ginibre, $\mathrm{KS}_{\mathcal N}$\\
+  \textbf{L2:} Spatial/symmetry harmonics ($\Delta_{\hexs}, l{\in}\{0,2\}, \mathrm{DM}, \mathrm{diag}$)\\
+  \textbf{L3:} Cross-matrix contractions ($Q^\top K, W_o W_v, W_g W_u^\top, \cos$)\\
+  \textbf{L4:} Multi-point tensors ($T_{abc}, Q_{abcd}$) \& closed loops\\
+  \textbf{L5:} Output-residual CV probe (static graph vs.\ entropy $H$)
+};
+
+% Clean top-row arrows
+\draw[arr] (oracle.east) -- (ag1.west);
+\draw[arr] (ag1.east) -- node[above, font=\scriptsize, color=slatec]{$\Theta_k$} (ag3.west);
+\draw[arr] (ag3.east) -- (gate.west);
+\draw[passarr] (gate.south) -- node[right, font=\scriptsize\bfseries, color=emeraldc]{YES} (stop.north);
+
+% Clean FAIL routing: down from gate.south west along clear x=16.75 corridor into ag2.east
+\draw[failarr] (gate.south west) -- (16.75, -1.35) |- (ag2.east);
+\node[font=\scriptsize\bfseries, color=crimson, align=right, anchor=east] at (16.65, -1.60) {NO (\texttt{FAIL})\\$\mathcal{B}_k^{\mathrm{fail}}$};
+
+% Clean Agent 2 -> Agent 4 arrow across 1.75 cm open corridor
+\draw[arr] (ag2.west) -- node[above, font=\scriptsize, color=tealc, align=center]{Candidate\\$\Oc_{k+1}$ + spec.} (ag4.east);
+
+% Clean Agent 4 -> Agent 1 PASS arrow
+\draw[passarr] (ag4.north) -- node[right, font=\scriptsize\bfseries, color=emeraldc, align=left]{Audit PASS:\\Seal $\Fc_{\mathrm{ana}}^{(k+1)}$} (ag1.south);
+
+% Clean Agent 4 -> Agent 2 REJECT bus strictly BELOW both ag4 and ag2
+\draw[audarr] (ag4.south) -- (4.95, -5.75) -- node[below, font=\scriptsize\bfseries, color=amberc]{Audit REJECT (ad-hoc tweak / invariant violation): re-derive strictly from L1--L5} (12.65, -5.75) -- (ag2.south);
+
+% Ledger logging arrows
+\draw[arr] (ag4.west) -- (ledger.east);
+\draw[arr, dotted] (ag1.south west) -- (ledger.north east);
+
+\end{tikzpicture}}
+\caption{Closed-loop four-agent architecture of \textbf{Peel-to-PRNG}. Unlike open-loop symbolic regression or post-hoc single-matrix RMT pruning, a looped weight-shared spinor trainer (Agent~1) is interrogated by a three-tier operational Gaussian PRNG falsification oracle (Agent~3). Any failing block routes to a deterministic five-level residual-spectroscopy interpreter (Agent~2), whose analytical proposal must pass an independent anti-ad-hoc provenance, variational, symmetry, and zero-leakage auditor (Agent~4) before updating the sealed PDE stack and append-only strip ledger.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Role Specification of the Four Agents}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Agent 1 --- Looped Dynamical Trainer:} Trains $\Theta_k=(\bm\phi_k,\bm\theta_k)$ on discrete domain trajectories/labels under quantization-aware training (QAT) and exponential moving average (EMA) while explicitly excluding frozen PRNG constant buffers from optimizer and EMA updates. To prevent the downstream residual catcher from starving upstream conservative PDE layers (a failure mode we observed in \texttt{v4}), Agent~1 applies a training-only auxiliary readout head ($0$\,B at deployment) directly to the analytical PDE equilibrium $\Sv^\star$.
+\item \textbf{Agent 2 --- Automated Residual-Spectroscopy Agent (Core Required Interpreter):} Inspects every PRNG-failing block $W\in\mathcal{B}_k^{\mathrm{fail}}$ via a deterministic five-level diagnostic hierarchy (\cref{alg:interpret}):
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+  \item \emph{Level 1 (Single-Matrix RMT \& Distributional Audit):} Computes exact SVD, finite-size Marchenko--Pastur $99\%$ upper edge $s_{\mathrm{MP}+}$ (via aspect-ratio $\gamma=m/n$ and Monte Carlo null calibration), outlier count $r_{\mathrm{MP}}=\#\{i:s_i>s_{\mathrm{MP}+}\}$, spectral entropy effective rank $r_{\mathrm{eff}}=\exp(-\sum_i p_i\ln p_i)$ with $p_i=s_i^2/\sum_j s_j^2$, entry Kolmogorov--Smirnov distance $\mathrm{KS}_{\mathcal N}$ and excess kurtosis, and complex-eigenvalue Ginibre radius $R_{\mathrm{Gin}}$~\cite{ginibre1965} for square return maps.
+  \item \emph{Level 2 (Spatial \& Symmetry Harmonic Decomposition):} Projects local convolutional stencils onto lattice Laplacians ($\Delta_{\hexs}$), Ring-1 vs.\ Ring-2 radial shells, angular multipoles ($l\in\{0,2\}$), Lifshitz--DM bond angles ($30^\circ/120^\circ$), $G=C_2\times\sigma$ irrep energy fractions, and diagonal dominance ($\|\mathrm{diag}(W)\|_F^2/\|W\|_F^2$ vs.\ isotropic null $1/d$).
+  \item \emph{Level 3 (Cross-Matrix Bilinear \& Channel-Alignment Contractions):} Forms explicit multi-matrix products invisible to Level~1---attention bilinear forms $Q^\top K$ and $W_o W_v$, linearized MLP contractions $W_d c_0 W_u$, gate--up cross-Gram matrices $W_g W_u^\top$, and per-neuron paired cosines $\cos(\mathbf{w}_{u,i},\mathbf{w}_{d,i})$ tested against the isotropic $\R^d$ null ($\sigma_{\mathrm{null}}=1/\sqrt{d}$, $\E[|\cos|]_{\mathrm{null}}\approx\sqrt{2/(\pi d)}$).
+  \item \emph{Level 4 (Multi-Point Tensor Contractions \& Closed Operator Loops):} Constructs 3-point quadratic interaction tensors $T_{abc}=\sum_i c_{1,i} W_{d,ai} W_{g,ib} W_{u,ic}$ (mode-unfolded via HOSVD~\cite{delathauwer2000}) and 4-point quartic tensors $Q_{abcd}=\sum_i c_{2,i} W_{d,ai} W_{g,ib} W_{g,ic} W_{u,id}$, measuring permutation-null symmetrization $z$-scores ($Q_{\mathrm{sym}}$) and closed multi-operator loops ($\mathbf{h}_{wv}^\top\cdot T_{\mathrm{sym}}$, $W_o W_v\cdot\mathrm{PW}$).
+  \item \emph{Level 5 (Output-Residual Feature Probing):} Runs game-disjoint $4$-fold cross-validation predicting model residuals $r = y_{\mathcal{T}} - \hat{y}_{\Theta_k}$ from domain graph invariants (e.g., exact 0--1 BFS shortest-path distances) and correlates $|r|$ with teacher policy entropy $H(\mathbf{p}_{\mathcal{T}})$ to separate \emph{unextracted static physics} ($R^2\gg 0$) from \emph{multi-ply tactical search depth} ($R^2\approx 0$, $\mathrm{corr}(|r|,H)<0$).
+  \end{itemize}
+\item \textbf{Agent 3 --- Operational Gaussian PRNG-Replacement Falsification Oracle:} Executes the three-tier stopping battery:
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+  \item \emph{Test 1 (Direct Zero-Retrain Block Swap):} For each block $W\in\mathcal{B}_k$, replace $W\leftarrow W_{\mathrm{PRNG}}^{(s)}$ across $S=3$ independent seeds using $G$-equivariant i.i.d.\ Gaussian draws matched exactly to $\|W\|_F$ (and mean/std for positive scale vectors), with zero retraining. Measure $(\Delta L, \Delta\mathrm{ValS}, \Delta\mathrm{Top1})$ on untouched validation splits.
+  \item \emph{Test 2 (MP99-Bulk PRNG Swap + Causal Row-Permutation Control):} Decompose every 2D matrix block $W = W_{\mathrm{sig}}(r\le r_{\mathrm{MP}}) + W_{\mathrm{bulk}}(r>r_{\mathrm{MP}})$, replacing only $W_{\mathrm{bulk}}$ with orthogonalized norm-matched PRNG vs.\ a zero-bulk control ($W_{\mathrm{bulk}}\leftarrow 0$). Crucially, for any MP-flat block failing Test~1/2, apply a random hidden-channel permutation $\Pi\in S_m$ ($W_g\leftarrow \Pi W_g$) preserving $100.00\%$ of exact singular values to test cross-matrix basis locking directly.
+  \item \emph{Test 3 (Frozen-PRNG Reservoir Retraining + Downstream Elo Invariance):} Freeze candidate bulk/basis blocks $\mathcal{B}_{\mathrm{cand}}$ permanently to a fixed-seed $0$-byte i.i.d.\ Gaussian PRNG, retrain all remaining analytical constants and linear projections from scratch under $B(\Theta)\le B_{\max}$, and test whether \emph{both} untouched validation loss ($\Delta L \le \epsilon_L$) \emph{and} unbiased strict equal-clock downstream performance (calibrated Absolute Elo $\Delta\mathrm{Elo}$ consistent with $0$) remain invariant. \textbf{Stopping Criterion:} Terminate \emph{if and only if} $\mathcal{B}_{\mathrm{cand}}=\mathcal{B}_k$ passes Test~3.
+  \end{itemize}
+\item \textbf{Agent 4 --- Independent Anti-Ad-Hoc \& Physics-Fidelity Auditor:} Acts as a hard veto gate before any candidate strip is promoted. Agent~4 checks: (i)~\emph{provenance whitelist} (every new term in $\Oc_{k+1}$ traces explicitly to a documented L1--L5 spectral finding; arbitrary shaping powers, stealth switches, and heuristic normalizers are rejected); (ii)~FP64 variational gradient accuracy ($\|\Bv+\partial\Hc/\partial\Sv\|_\infty/\|\Bv\|_\infty < 10^{-13}$) and exact $G$-equivariance ($< 10^{-12}$); (iii)~bit-exact PRNG regeneration ($\max|W_{\mathrm{buf}}-\mathrm{PRNG}(\mathrm{seed})|=0.0$); (iv)~strict stored-byte budget ($B(\Theta_{k+1})\le B_{\max}$); and (v)~append-only logging (historical strips, failed freezes, and measurement catches are never erased).
+\end{enumerate}
+
+\subsection{Formal Algorithms}
+\Cref{alg:peel} specifies the outer iterative peeling loop, and \cref{alg:interpret} formalizes the deterministic five-level residual-spectroscopy interpreter.
+
+\begin{algorithm}[htbp]
+\caption{\texttt{PEEL-TO-PRNG}: Closed-Loop Agent-in-the-Loop Analytical PDE Peeling}
+\label{alg:peel}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Discrete dataset / teacher oracle $\mathcal{T}$; symmetry group $G$; byte ceiling $B_{\max}$; tolerances $(\epsilon_L, \epsilon_{\mathrm{Elo}})$; seed set $\mathcal{S}=\{s_1,s_2,s_3\}$.
+\Ensure Certified closed-form PDE stack $\Fc_{\mathrm{ana}}^{(k^\star)}$ + $0$-byte PRNG bulk $\mathcal{B}_{\mathrm{PRNG}}$, and append-only audit log $\mathcal{L}$.
+\State Initialize $k \gets 0$, $\Fc_{\mathrm{ana}}^{(0)} \gets \emptyset$, looped spinor substrate $\Rc_{\bm\theta_0}^{(0)}$ on $(\Sph)^{H_s}$, ledger $\mathcal{L} \gets \emptyset$.
+\Repeat
+  \State \textbf{[Agent 1]} Train $\Theta_k = (\bm\phi_k, \bm\theta_k)$ for $\Fc_{\mathrm{ana}}^{(k)} \oplus \Rc_{\bm\theta_k}^{(k)}$ on $\mathcal{T}$ with aux.\ anti-starvation head subject to $B(\Theta_k) \le B_{\max}$ (for $k\ge k_{\mathrm{cap}}$).
+  \State \textbf{[Agent 3 --- Test 1]} For each block $W_b \in \mathcal{B}_k$, evaluate zero-retrain $G$-equivariant PRNG swap across $\mathcal{S}$ $\to$ $(\Delta L_b^{(1)}, \mathrm{sd}_b)$.
+  \State \textbf{[Agent 3 --- Test 2]} For each 2D matrix block $W_b$, evaluate MP99-bulk PRNG swap $\Delta L_b^{(2,\mathrm{PRNG})}$, zero-bulk $\Delta L_b^{(2,\mathrm{zero})}$, and causal row-permutation $\Delta L_b^{(\Pi)}$ on MP-flat failing blocks.
+  \State Partition $\mathcal{B}_k = \mathcal{B}_k^{\mathrm{pass}} \cup \mathcal{B}_k^{\mathrm{fail}}$ by $(\Delta L_b^{(1)},\Delta L_b^{(2)}) \le \epsilon_L$; rank $\mathcal{B}_k^{\mathrm{fail}}$ by byte-weighted impact $B(W_b)\cdot \Delta L_b$.
+  \State \textbf{[Agent 3 --- Test 3]} Construct frozen-PRNG reservoir candidate $\mathcal{B}_{\mathrm{cand}} \supseteq \mathcal{B}_k^{\mathrm{pass}}$; retrain remaining parameters from scratch (freezing $\mathcal{B}_{\mathrm{cand}}$ to $0$-B PRNG) and test untouched validation loss $\Delta L^{(3)}$ and unbiased equal-clock Absolute Elo $\Delta\mathrm{Elo}^{(3)}$.
+  \If{$\mathcal{B}_{\mathrm{cand}} = \mathcal{B}_k$ \textbf{and} $\Delta L^{(3)} \le \epsilon_L$ \textbf{and} $|\Delta\mathrm{Elo}^{(3)}| \le \epsilon_{\mathrm{Elo}}$}
+    \State \textbf{[Agent 4]} Certify FP64 invariants, $\mathrm{drift}_{\mathrm{PRNG}}\equiv 0.0$, $B(\Theta_k)\le B_{\max}$; append \texttt{PASS} to $\mathcal{L}$.
+    \State \Return $(\Fc_{\mathrm{ana}}^{(k)},\, \mathcal{B}_{\mathrm{PRNG}} = \mathcal{B}_k,\, \mathcal{L})$.
+  \EndIf
+  \State \textbf{[Agent 2]} $(\Oc_{k+1}, \mathcal{P}_{k+1}, \mathrm{diag}_k) \gets \texttt{INTERPRET-RESIDUAL}(\Theta_k, \mathcal{B}_k^{\mathrm{fail}}, \mathcal{T})$. \Comment{\cref{alg:interpret}}
+  \State \textbf{[Agent 4]} Audit $(\Oc_{k+1}, \mathcal{P}_{k+1})$ against provenance whitelist, variational/symmetry equations, and $B(\Theta_{k+1})\le B_{\max}$.
+  \If{Audit PASS}
+    \State Seal $\Fc_{\mathrm{ana}}^{(k+1)} \gets \Fc_{\mathrm{ana}}^{(k)} \cup \{\Oc_{k+1}\}$; prune verified clean tails $\mathcal{B}_k^{\mathrm{pass}}$; append Strip $k$ (incl.\ any \texttt{FAIL}s) to $\mathcal{L}$.
+    \State $k \gets k + 1$.
+  \Else
+    \State Log rejected ad-hoc proposal in $\mathcal{L}$; re-invoke Agent~2 restricted strictly to verified L1--L5 spectral modes.
+  \EndIf
+\Until{Stopping criterion satisfied or computational budget exhausted}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{\texttt{INTERPRET-RESIDUAL}: Automated Five-Level Residual-Spectroscopy Agent}
+\label{alg:interpret}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Trained model $\Theta_k$; ranked PRNG-failing blocks $\mathcal{B}_k^{\mathrm{fail}}$; validation split $\mathcal{D}_{\mathrm{val}}$; significance threshold $z_{\min}=4.0$.
+\Ensure Candidate analytical operator $\Oc_{k+1}$, provenance certificate $\mathcal{P}_{k+1}$, full multi-level diagnostic bundle $\mathrm{diag}_k$.
+\State Select target block $W^\star \gets \arg\max_{W_b\in\mathcal{B}_k^{\mathrm{fail}}} B(W_b)\cdot \Delta L_b^{(1)}$ (or top bulk-failing block $\Delta L_b^{(2)}$).
+\State \textbf{Level 1 (Single-Matrix RMT):} Compute SVD, $s_1/s_{\mathrm{MP}+}$, $r_{\mathrm{MP}}$, $r_{\mathrm{eff}}$, $\mathrm{KS}_{\mathcal N}$, kurtosis, and Ginibre $R_{\mathrm{Gin}}$ (if square).
+\If{Isolated Ginibre real dissipative outlier $\lambda_{\mathrm{Gin}} < -1.2\,R_{\mathrm{Gin}}$}
+  \State Propose explicit contractive damping $-\bm\eta\odot X + \bm\eta\odot U$ with provenance $\mathcal{P}=\{\text{L1: Ginibre outlier}\}$.
+\EndIf
+\State \textbf{Level 2 (Spatial \& Symmetry Harmonics):} Decompose spatial filters onto lattice Laplacian $\Delta_{\Lam}$, radial rings, $l\in\{0,2\}$ polar modes, chiral DM angles, $G$-irreps, and diagonal fraction $\rho_{\mathrm{diag}}=\|\mathrm{diag}(W^\star)\|_F^2/\|W^\star\|_F^2$.
+\If{Spatial filter concentrates ($>80\%$ energy) in low-order harmonics/angles \textbf{or} $\rho_{\mathrm{diag}} > 5/d$}
+  \State Extract closed-form harmonic/Yukawa kernel or diagonal split $W^\star=\mathrm{diag}(\mathbf{d})+W_{\mathrm{mix}}$; attach L2 provenance.
+\EndIf
+\State \textbf{Level 3 (Cross-Matrix Bilinear \& Row/Col Alignment):} For coupled factor tuple $(W_g, W_u, W_d)$ or $(W_q, W_k, W_v, W_o)$:
+  \State \quad Compute composite spectra $s_1(A B)/s_{\mathrm{MP}+}$ ($Q^\top K$, $W_o W_v$, $W_d c_0 W_u$, $W_g W_u^\top$).
+  \State \quad Compute per-channel paired cosines $c_i = \cos(\mathbf{w}_{u,i}, \mathbf{w}_{d,i})$ and isotropic null $z$-scores $(z_{\mathrm{signed}}, z_{\mathrm{abs}})$.
+\If{$|z_{\mathrm{signed}}| \ge z_{\min}$ \textbf{or} $s_1(AB)/s_{\mathrm{MP}+} > 1.5$}
+  \State Factor explicit aligned component (e.g., $\mathbf{w}_{d,i}=-\lambda_i\mathbf{w}_{u,i}+\mathbf{w}_{d,i}^\perp$ when $z_{\mathrm{signed}}\le -z_{\min}$) or structured low-rank $AB$ basis; verify via causal term ablation on $\mathcal{D}_{\mathrm{val}}$; attach L3 provenance.
+\EndIf
+\State \textbf{Level 4 (Multi-Point Tensors \& Closed Loops):} Compute 3-pt HOSVD $T_{abc}$, 4-pt $Q_{abcd}$ permutation-null $z_{\mathrm{sym}}$, and closed loops $(\mathbf{h}_{wv}^\top\cdot T_{\mathrm{sym}}, W_o W_v\cdot\mathrm{PW})$ to detect irreducible multi-linear interactions.
+\State \textbf{Level 5 (Output-Residual Probing):} Fit game-disjoint 4-fold CV predicting $r=y-\hat{y}$ from static graph features ($R^2_{\mathrm{graph}}$) and evaluate $\mathrm{corr}(|r|, H_{\mathcal{T}})$: if $R^2_{\mathrm{graph}}\approx 0$ and $\mathrm{corr}(|r|,H_{\mathcal{T}})<0$, flag residual as multi-ply reading depth rather than missing static physics.
+\State \Return $(\Oc_{k+1},\,\mathcal{P}_{k+1},\,\mathrm{diag}_k)$ passing causal ablation check (zero ungrounded terms permitted).
+\end{algorithmic}
+\end{algorithm}
+
+% =============================================================================
+\section{Theoretical Analysis: The Marchenko--Pastur Paradox and Causal Dominance}\label{sec:theory}
+% =============================================================================
+A natural objection to our three-tier PRNG oracle is: \emph{why not simply inspect each weight matrix's singular values against the Marchenko--Pastur edge $s_{\mathrm{MP}+}$ and prune or freeze everything inside the bulk, as advocated in single-layer RMT analyses~\cite{martin2021jmlr}?} We now prove formally why single-matrix MP diagnostics are mathematically incapable of certifying Gaussian noise in coupled multi-layer or gated neural operators, and why causal row-permutation plus operational PRNG replacement strictly dominates them.
+
+\begin{definition}[Single-Matrix MP-Bulk Indistinguishability]\label{def:mp_indist}
+Let $W\in\R^{m\times n}$ with aspect ratio $\gamma=m/n\le 1$ (transposing if $m>n$) and empirical entry variance $\sigma^2=\|W\|_F^2/(mn)$. Let $s_{\mathrm{MP}+}(\sigma,m,n)=\sigma(\sqrt{m}+\sqrt{n})$ denote the asymptotic Marchenko--Pastur upper singular-value edge~\cite{marchenko1967}. We say a collection of matrices $\mathcal{W}=\{W_1,\dots,W_L\}$ is \emph{single-matrix MP-bulk indistinguishable} at level $(\delta_s,\delta_{\mathrm{KS}})$ if for every $W_\ell\in\mathcal{W}$,
+\[
+\frac{s_1(W_\ell)}{s_{\mathrm{MP}+}(\sigma_\ell,m_\ell,n_\ell)} \le 1 + \delta_s
+\qquad\text{and}\qquad
+\mathrm{KS}_{\mathcal N}\!\left(\frac{\mathrm{vec}(W_\ell)}{\sigma_\ell}\right) \le \delta_{\mathrm{KS}}.
+\]
+\end{definition}
+
+\begin{definition}[Operational $G$-PRNG Replaceability]\label{def:prng_rep}
+Given a model $f(\cdot;\,\Theta)$ with symmetry group $G$, validation loss $L(\Theta)$, and downstream performance metric $E(\Theta)$ (e.g., unbiased Absolute Elo), a subset of blocks $\mathcal{B}_{\mathrm{cand}}\subseteq\mathcal{B}$ is:
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=1pt]
+\item \emph{Zero-retrain PRNG-replaceable} at tolerance $\epsilon_L$ if $\E_{s}\bigl[L(\Theta[\mathcal{B}_{\mathrm{cand}}\leftarrow W_{\mathrm{PRNG}}^{(s)}])\bigr] - L(\Theta) \le \epsilon_L$;
+\item \emph{Reservoir PRNG-replaceable} at tolerances $(\epsilon_L,\epsilon_E)$ if freezing $\mathcal{B}_{\mathrm{cand}}\leftarrow W_{\mathrm{PRNG}}^{(s)}$ and retraining $\Theta\setminus\mathcal{B}_{\mathrm{cand}}$ to optimum $\hat\Theta^{(s)}$ yields $\E_s[L(\hat\Theta^{(s)})]-L(\Theta)\le\epsilon_L$ \emph{and} $|\E_s[E(\hat\Theta^{(s)})]-E(\Theta)|\le\epsilon_E$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[The Marchenko--Pastur Paradox in Coupled Gated Operators]\label{thm:mp_paradox}
+Consider a gated polynomial operator $h(x) = W_d\,\bigl[\bigl(c_1(W_g x) + c_2(W_g x)^{\odot 2}\bigr)\odot(W_u x)\bigr]$ with $W_g, W_u\in\R^{m\times d}$, $W_d\in\R^{d\times m}$ ($m\ge d$, $c_1,c_2>0$). For any target dissipation coefficient $\lambda\in(0,1)$ and any target cross-Gram spike strength $\kappa > 1$, there exist ensembles of triples $(W_g, W_u, W_d)$ such that:
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=1pt]
+\item \textbf{Exact Single-Matrix MP Bulk:} Each individual matrix $W_g, W_u, W_d$ has \emph{exact} Marchenko--Pastur singular value distribution ($s_1/s_{\mathrm{MP}+}=1+o_d(1)$, $r_{\mathrm{MP}}=0$) and asymptotically Gaussian entry marginals ($\mathrm{KS}_{\mathcal N}=o_d(1)$);
+\item \textbf{Macroscopic Hidden Physics:} Yet the paired channel alignment satisfies $\E_i[\cos(\mathbf{w}_{u,i},\mathbf{w}_{d,i})] = -\lambda$ (inducing a strictly negative-definite quartic Landau--Ginzburg dissipation $x^\top h_{\mathrm{LG4}}(x) = -\sum_i \lambda_i c_{2,i}(\mathbf{w}_{g,i}^\top x)^2(\mathbf{w}_{u,i}^\top x)^2 \le 0$ of order $\Theta(\lambda m\|x\|^4/d^2)$) and the bilinear cross-Gram $W_g W_u^\top$ exhibits spikes strictly exceeding the MP edge by factor $\kappa$;
+\item \textbf{Catastrophic Zero-Retrain PRNG Failure:} Replacing any single factor $W_g$, $W_u$, or $W_d$ with an independent norm-matched Gaussian draw destroys the dissipative and bilinear contractions completely, yielding $\E[\|h(x)-h_{\mathrm{PRNG}}(x)\|_2^2] = \Theta(\|h(x)\|_2^2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Draw an i.i.d.\ Gaussian matrix $W_u\sim\mathcal{N}(0, d^{-1})^{m\times d}$ and an independent Gaussian matrix $Z\sim\mathcal{N}(0,d^{-1})^{m\times d}$. By the Marchenko--Pastur law~\cite{marchenko1967}, $W_u$ satisfies $s_1(W_u)/s_{\mathrm{MP}+}\to 1$ and $\mathrm{KS}_{\mathcal N}(W_u)\to 0$ almost surely as $d\to\infty$ with $m/d=\gamma^{-1}$ fixed. Now construct the coupled return matrix via exact rotational mixing:
+\[
+W_d^\top = -\lambda\,W_u + \sqrt{1-\lambda^2}\,Z,
+\]
+where $Z$ is independent of $W_u$ with the same marginal distribution $\mathcal{N}(0,d^{-1})^{m\times d}$. Because a fixed linear combination of two independent i.i.d.\ Gaussian matrices with weights $(-\lambda,\sqrt{1-\lambda^2})$ satisfying $(-\lambda)^2+(\sqrt{1-\lambda^2})^2=1$ has \emph{identically} i.i.d.\ $\mathcal{N}(0,d^{-1})$ entries, the marginal law of $W_d$ is \emph{strictly identical} to an unstructured Gaussian matrix: $s_1(W_d)/s_{\mathrm{MP}+}\to 1$ and $r_{\mathrm{MP}}(W_d)=0$ a.s.! Nevertheless, for every channel $i\in\{1,\dots,m\}$,
+\[
+\frac{\langle \mathbf{w}_{u,i},\mathbf{w}_{d,i}\rangle}{\|\mathbf{w}_{u,i}\|_2\|\mathbf{w}_{d,i}\|_2} \xrightarrow{\text{a.s.}} -\lambda,
+\]
+with standardized $z$-score $z_{\mathrm{signed}} = -\lambda\sqrt{md}\to -\infty$. Similarly, letting $W_u = U_u \Sigma_u V_u^\top$ be the SVD of $W_u$ and setting $W_g = U_g \Sigma_g V_g^\top$ with $V_g$ sharing an $r$-dimensional spiked alignment with $V_u$ while $U_g, U_u$ are independent Haar orthogonal matrices (or aligned on $r$ channels via a permutation), the marginal distribution of $W_g$ remains strictly MP-bulk while the cross-Gram $W_g W_u^\top = U_g \Sigma_g (V_g^\top V_u) \Sigma_u U_u^\top$ develops singular values scaling as $s_1(W_g W_u^\top)\ge\kappa\, s_{\mathrm{MP}+}(W_g W_u^\top)$ (equivalently, under orthogonalized optimizers such as Muon, the singular values $\Sigma$ are flattened toward a semi-orthogonal bulk while the singular vectors $(U,V)$ remain aligned across layers). Finally, for any $x\in\R^d$, substituting $W_d = -\lambda W_u^\top + \sqrt{1-\lambda^2}Z^\top$ into $h(x)$ produces the strictly negative-definite quartic contraction
+\[
+x^\top h(x) = -\lambda\sum_{i=1}^m c_{2,i}(\mathbf{w}_{g,i}^\top x)^2(\mathbf{w}_{u,i}^\top x)^2 + O\!\left(\sqrt{m}\,d^{-1}\|x\|^4\right),
+\]
+whose deterministic $O(m/d^2)$ dissipative drift vanishes identically ($\E=0$) upon replacing $W_d$ or $W_u$ with an independent PRNG draw, incurring relative operator error $\Theta(1)$.
+\end{proof}
+
+\begin{theorem}[Strict Dominance of Causal Row-Permutation and Operational PRNG Replacement]\label{thm:perm_dominance}
+Let $\mathcal{I}_{\mathrm{single}}(W)$ denote the set of \emph{all} single-matrix spectral, norm, and entry-marginal invariants of $W\in\R^{m\times d}$ (all singular values $\{s_j(W)\}$, Frobenius/spectral/nuclear norms, effective rank $r_{\mathrm{eff}}$, MP edge ratio $s_1/s_{\mathrm{MP}+}$, row-norm multiset $\{\|\mathbf{w}_i\|_2\}$, and entry empirical CDF / $\mathrm{KS}_{\mathcal N}$ / kurtosis). For any hidden-channel permutation matrix $\Pi\in S_m$ acting on $W_g\mapsto \widetilde{W}_g = \Pi W_g$:
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=1pt]
+\item \textbf{Exact Single-Matrix Invariance:} $\mathcal{I}_{\mathrm{single}}(\Pi W_g) \equiv \mathcal{I}_{\mathrm{single}}(W_g)$ identically (to machine precision);
+\item \textbf{Exact Cross-Matrix Certificate:} Whenever $\Delta L(\Pi) \eqdef L(\Theta[W_g\leftarrow\Pi W_g]) - L(\Theta) > 0$, the matrix $W_g$ is \emph{provably non-noise} in its cross-layer pairing with $(W_u, W_d)$, even if $r_{\mathrm{MP}}(W_g)=0$ and $\mathrm{KS}_{\mathcal N}(W_g)=0$;
+\item \textbf{Hierarchy of Operational Tests:} Zero-retrain PRNG replaceability (\cref{def:prng_rep}(1)) implies reservoir PRNG replaceability (\cref{def:prng_rep}(2)), which implies no irreducible learned basis is required; conversely, single-matrix MP-bulk indistinguishability (\cref{def:mp_indist}) implies \emph{neither} (1) nor (2), and causal row-permutation separates pure basis-alignment failure (recoverable by Test~3 retraining if $W_g,W_u$ span a generic random feature basis) from irreducible learned feature detectors (which fail Test~3 even after full end-to-end retraining).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because every permutation matrix $\Pi\in S_m$ is orthogonal ($\Pi^\top\Pi=I_m$) and merely reorders rows, $(\Pi W_g)^\top(\Pi W_g) = W_g^\top W_g$, preserving every singular value $s_j$, Schatten-$p$ norm, and $r_{\mathrm{eff}}$ identically; permuting rows also leaves the multiset of row norms and the multiset of scalar entries---hence $\mathrm{KS}_{\mathcal N}$ and all moments---strictly unchanged. Thus no single-matrix diagnostic $\mathcal{I}_{\mathrm{single}}$ can distinguish $W_g$ from $\Pi W_g$. Yet in $h(x)=W_d\bigl[\Phi(W_g x, W_u x)\bigr]$, replacing $W_g$ by $\Pi W_g$ replaces each channel product $(\mathbf{w}_{g,i}^\top x)(\mathbf{w}_{u,i}^\top x)\mathbf{w}_{d,i}$ by $(\mathbf{w}_{g,\pi(i)}^\top x)(\mathbf{w}_{u,i}^\top x)\mathbf{w}_{d,i}$, breaking all channel-wise gate--up--down couplings. Therefore $\Delta L(\Pi)>0$ strictly certifies cross-matrix structure invisible to $\mathcal{I}_{\mathrm{single}}$. For the operational hierarchy, if $\Theta[\mathcal{B}_{\mathrm{cand}}\leftarrow W_{\mathrm{PRNG}}]$ already achieves $\Delta L\le\epsilon_L$ without retraining, optimizing $\Theta\setminus\mathcal{B}_{\mathrm{cand}}$ can only maintain or reduce loss, proving (1)$\Rightarrow$(2). Counterexamples to $\mathrm{MP}\Rightarrow(1)$ follow from \cref{thm:mp_paradox}; counterexamples to $\mathrm{MP}\Rightarrow(2)$ arise whenever the target function requires $r\gg 1$ non-isotropic feature directions whose approximation error by $m$ i.i.d.\ random features exceeds $\epsilon_L$ (directly realized empirically by Strip~3B in \cref{sec:strip3b}).
+\end{proof}
+
+\begin{remark}[Practical Diagnostic Rule]
+\Cref{thm:perm_dominance} yields an immediate two-step operational decision tree inside Agent~3: (a)~if a block fails Test~1/2 \emph{and} fails causal row-permutation ($\Delta L(\Pi)\gg 0$), single-matrix MP bulk is formally refuted as a noise certificate; (b)~only Test~3 (frozen-PRNG retraining of downstream projections) can then distinguish whether the failing block is a \emph{basis-locked random feature reservoir} (passes Test~3) or an \emph{irreducible learned multi-linear detector} (fails Test~3, requiring explicit analytical factorization by Agent~2).
+\end{remark}
+
+% =============================================================================
+\section{End-to-End Empirical Demonstration: Hex \texorpdfstring{$11\times 11$}{11x11} (Strips 0--3B)}\label{sec:case_study}
+% =============================================================================
+We now walk step-by-step through a complete, unedited scientific run of \texttt{PEEL-TO-PRNG} on $11\times 11$ Hex, a PSPACE-complete two-player adversarial percolation game with $121$ hexagonal cells and exact symmetry group $G=C_2\times\sigma$. Classical continuum PDE lineage motivates the domain only loosely---Shannon's passive hexagonal Laplacian $\Delta_{\hexs}u=0$~\cite{shannon1953}, Peres--Schramm--Sheffield--Wilson's tug-of-war $\infty$-Laplacian $\Delta_\infty u=0$~\cite{pssw2009}, and Smirnov's critical-percolation discrete holomorphic spinors $\bar\partial_{\hexs}\psi=0$~\cite{smirnov2001}---none of which solves finite-board tactical Hex.
+
+\paragraph{Experimental Protocol and Datasets.}
+Supervision comes exclusively from an unstripped black-box teacher oracle: \textbf{$258$\,MB \texttt{KataHex-b28}} (a 28-block residual network). Offline evaluation uses three strictly untouched held-out splits: \texttt{v5\_val} ($8{,}000$ boards with exact $121$-move teacher policies; full PRNG certification uses $B=2{,}000$ and strided sweeps use $B=256$), \texttt{w3b\_val} ($4{,}000$ out-of-distribution $16$-move boards), and zero-shot \texttt{Hex9} ($4{,}000$ $9\times 9$ boards never seen during training). Online playing strength is evaluated under strict equal wall-clock time ($A\le B$ verified per move, opponent throttling disabled, $100\%$ independent BFS and virtual-connection replay with $0$ errors) on the calibrated \texttt{Hex11-MoHex-RAVE} scale (\texttt{RAVE11-16K}$=1700$, \texttt{RAVE11-64K}$=1820$, \texttt{MoHex~1.0}$=2000$, \texttt{MoHex~2.0}$\approx 2250$).
+
+\subsection{Strip 0 \texorpdfstring{$\to$}{->} Strip 1: Looped Spinor Discovery and Conservative Chiral \texorpdfstring{$\Sph$}{S2}-LLG PDE}
+\paragraph{Strip 0 (Unconstrained Looped Spinor Substrate).}
+Before imposing any physical equation, Agent~1 trained an unconstrained $K=15$ ($5{+}5{+}5$) looped spinor evaluator on $H_s=16$ unit spinors $\Sv_i(t)\in(\Sph)^{16}$ ($31.7$\,KiB INT8, zero hand-coded Hex features), reaching $L=1.3516$ INT8, $\mathrm{Top\text{-}3}=78.60\%$, and $\mathrm{ValS}=82.02\%$ on $4{,}000$ held-out boards. Applying Level-1/2 spectroscopy (\cref{alg:interpret}) to these raw weights uncovered four physical laws directly from discrete game data:
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+\item \emph{Emergent Hexagonal Laplacian $\Delta_{\hexs}$:} Mode~1 of the unconstrained local filter recovered $+0.65$ center and $[-0.30,\allowbreak -0.28,\allowbreak -0.32,\allowbreak -0.32,\allowbreak -0.32,\allowbreak -0.30]$ on the 6 Hex neighbors, evolving into a $99.8\%$ $C_2$-even diffusion stencil with $40.1\%$ Ring-2 (2-bridge) energy.
+\item \emph{Low-Rank $l\in\{0,2\}$ Polar Green's Function:} Global positional attention collapsed ($92.6\%$ variance in $2$ modes) onto board-spanning $l\in\{0,2\}$ polar multipoles.
+\item \emph{Emergent Chiral Dzyaloshinskii--Moriya (DM) Coupling:} Antisymmetric spin--spin coupling $\Dv\cdot(\Sv_i\times\Sv_j)$ tripled from $7.7\%$ to $22.8\%$ (peaking at $55.4\%$ on the strongest head) precisely as virtual connections formed.
+\item \emph{Continuous-Limit Lie--Trotter Probe:} Halving $\Delta t\to\Delta t/2\to\Delta t/4$ ($K=15\to 30\to 60$) with zero retraining shrank Value error by $1.65\times$ and Logit error by $1.72\times$, confirming a genuine continuum ODE limit---yet rolling past $k>15$ revealed ballistic spin overshoot ($\|\Delta\Sv_k\|_{\mathrm{rms}}=0.18$--$0.21$, $Q=\omega/\gamma\approx 1.85$), proving the unconstrained network lacked a true dissipative Lyapunov energy.
+\end{itemize}
+
+\paragraph{Strip 1 (Exact Conservative Chiral $\Sph$-LLG PDE).}
+Guided strictly by Strip~0's four spectral signatures, Strip~1 sealed Stage~1 as an exact conservative Chiral $\Sph$ Landau--Lifshitz--Gilbert Hamiltonian PDE~\cite{landau1935,gilbert2004,dzyaloshinsky1958,moriya1960} with pinned four-edge Dirichlet rims $\dLam$:
+\begin{lawbox}{Strip-1 Sealed Analytical Equation: Conservative Chiral $\Sph$ Landau--Lifshitz--Gilbert PDE}
+\footnotesize
+\begin{align}
+\partial_t\Sv_i^{(a)} &= \omega_a\,\Bv_i^{(a)}\times\Sv_i^{(a)} - \gamma_a\,\Sv_i^{(a)}\times\bigl(\Sv_i^{(a)}\times\Bv_i^{(a)}\bigr),
+\qquad \Bv_i^{(a)} = -\frac{\partial\Hc[\Sv]}{\partial\Sv_i^{(a)}}, \qquad \|\Sv_i^{(a)}\|_2\equiv 1, \label{eq:s1_llg_main}\\
+\Hc[\Sv] &= -\frac{1}{2}\sum_{i,j\in\Lam\cup\dLam}\sum_{a,b}\Sv_i^{(a)\top}\!\Bigl(J_{ab}(\bm\delta)\mathbf{I}+\bm\Gamma_{ab}(\bm\delta)+[\Dv_{ab}(\bm\delta)]_\times\Bigr)\Sv_j^{(b)} + \Hc_{\mathrm{LSE}}[\Sv] + \Hc_{\mathrm{onsite}}[\Sv], \label{eq:s1_ham_main}\\
+\frac{d\Hc}{dt} &= -\sum_{i\in\Lam}\sum_{a=1}^{H_s}\gamma_a\,\bigl\|\Sv_i^{(a)}\times\Bv_i^{(a)}\bigr\|_2^2 \le 0 \quad (\gamma_a>0),\qquad
+\angle\Dv(\text{Ring-1})\equiv 30^\circ,\quad \angle\Dv(\text{2-bridge})\equiv 120^\circ. \nonumber
+\end{align}
+\end{lawbox}
+
+Agent~4 audited Stage~1 in FP64 across standalone PDEs and full hybrids (\texttt{v4}$\to$\texttt{v5}$\to$\texttt{v6-Wide}, $H_s=12$): $\Bv=-\partial\Hc/\partial\Sv$ holds to $\max|\text{rel err}|=6.97\times 10^{-16}$, $C_2$ equivariance to $\le 2.84\times 10^{-14}$, $\sigma$ equivariance to $\le 1.30\times 10^{-13}$, and crystal-locked DM ($30^\circ/120^\circ$) to $\le 2.9\times 10^{-16}$, with monotonic discrete Cayley energy decay on $96.09\%$ of steps and $0.0\%$ empty-cell bounce. Under unstarved $500\text{k}$ training, the exchange tensor converged across width scaling to a universal chiral crystal law: \textbf{$J/\bm\Gamma/\mathrm{DM}=19.5\%/49.9\%/30.6\%$} in \texttt{v6-Wide} (matching \texttt{v5}'s $16.6/53.4/30.0\%$; 2-bridge/Ring-1 ratio $\|B_2\|/\|R_1\|=0.442$), while widening $H_s=8\to 12$ ($6$ $\sigma$-pairs) spontaneously formed an \textbf{exact $50/50$ multi-band gyro split}---$3$ underdamped chiral wave propagators ($Q=\omega/\gamma\in\{-3.05,+1.96,-1.14\}$) paired with $3$ overdamped topological relaxors ($Q\in\{+0.015,-0.109,+0.508\}$). A frozen-$\Sv^\star$ linear probe on \texttt{w3b\_val} climbs $2.43\times$ in policy accuracy ($12.8\%\to 28.3\%\to 31.05\%$ Top-1 / $56.05\%$ Top-3) and $9.0\times$ in value $R^2$ ($+0.0105\to+0.0400\to+0.0944$, $65.99\%$ ValS). \textbf{Why Peel-to-PRNG does not stop at Strip~1:} A purely reciprocal Lyapunov gradient cannot represent alternating two-player minimax saddle points alone; the Stage-2 residual carries $\sim 45\%$ skew-symmetric non-reciprocal coupling (symmetrizing it degrades loss by $+1.581$) and decisively fails PRNG replacement.
+
+\subsection{Strip 2: Stage-2 Driven-Dissipative Chiral Catcher, Premature \texttt{R3} Failure, and Widening Emergence}
+Inspecting the Stage-2 residual catcher via Levels~1--3 extracted four macroscopic analytical laws---each verified causally with zero ad-hoc tweaks across \texttt{v4} ($26.24$\,KiB, $176\text{k}$ data), \texttt{v5} ($26.36$\,KiB, $500\text{k}$ unstarved PDE), and \texttt{v6-Wide} ($90.55$\,KiB, $2\times$ uniform width, $2{,}850\times$ smaller than $258$\,MB \texttt{KataHex-b28}):
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+\item \textbf{Decoupled Explicit Contractive $-\bm\eta$ Damping (Level-1 Ginibre Peel):} In the pre-Strip-2 catcher, the \emph{sole} complex-plane Ginibre outlier across all eigenvalues was a single negative real dissipative mode ($-1.83\,R_{\mathrm{Gin}}$). Factoring it out explicitly as
+\begin{equation}\label{eq:s2_cgl_damp}
+X^{(t+1)} = (1-\bm\eta)\odot X^{(t)} + \bm\eta\odot U_{\mathrm{stem}}(\Sv^\star) + \Delta\mathbf{t}_c\odot F\bigl(X^{(t)}\bigr)
+\end{equation}
+completely eliminated all Ginibre outliers ($0/40$ in \texttt{v4}), converged cleanly across $3.63\times$ scaling ($\bar\eta=0.771\to 0.771\to 0.750$, $\overline{\Delta t}_c=1.063\to 1.100\to 1.083$), enforced strict contraction ($\rho_{\max}=0.945<1.0$ in \texttt{v6-Wide}), and stabilized 8-ply chained warm-start rollouts.
+\item \textbf{4-Scalar $\sigma$-Paired Yukawa Attention (Level-2 Harmonic Peel):} Collapsing all $24$ polar multipole bias parameters onto $G_h(r,\theta)=b_h e^{-r/\xi_h}\cos(2(\theta-\theta_h^\star))$ on exact Hex axes saved $1.78$\,KiB and \emph{improved} loss ($1.4249\to 1.4114$, Top-1 $48.98\to 49.83\%$), converging to balanced $b=[3.86,3.99]$ and range $\xi=[4.02,4.34]$\,cells.
+\item \textbf{Pure-Cubic Polynomial Gate (Zero \texttt{SiLU}):} Taylor-collapsing \texttt{SiLU} to $(c_0+c_1 g+c_2 g^2)\odot u + \text{Odd}\times\text{Odd}$ cost only $\Delta L=+0.013$ while preserving exact $C_2\times\sigma$ parity and locking the universal ratio $|c_2/c_1|=0.547\to 0.594\to 0.543$.
+\item \textbf{Orthogonal Dual-Value Pool ($84.1^\circ$):} Appending empty-masked policy-weighted features ($+116$\,B in \texttt{v5}, $+228$\,B in \texttt{v6-Wide}) created an $84.1^\circ$ orthogonal value axis ($\cos=+0.103$) carrying $+21.6\%$ of Value variance alongside $+66.9\%$ from \texttt{mean\_pm} ($88.6\%$ combined), while all $149/309$ $\sigma=+1$ readout features remained symmetry-dead ($+0.38\%$ cov, excess kurtosis $+46.75$).
+\end{enumerate}
+
+\paragraph{Honest Negative Result \#1: Premature \texttt{R3} PRNG Freezing Fails.}
+Before developing Levels~3--4 cross-matrix spectroscopy, we tested premature 0-byte PRNG bulk freezing (\texttt{R3}) on \texttt{v4} because every standalone Catcher matrix (\texttt{W\_ge}, \texttt{W\_ue}, \texttt{W\_k}, \texttt{W\_se1}) showed $0$ MP outliers ($s_{\max}/s_{\mathrm{MC99}}=0.76$--$0.998$). All three variants failed cleanly: \texttt{R3a} ($20.26$\,KiB, $5{,}920$ frozen cubic basis weights) lost $+0.054$ \texttt{w3b\_val} $L$ ($1.4446\to 1.4989$, Top-1 $49.70\to 47.40\%$); \texttt{R3b} ($10.77$\,KiB, $20{,}640$ frozen bulk + rank-4 adapters) collapsed to $L=1.6792$ while actively muting the frozen PRNG bulk (scale $0.448$, routing $92.6\%$ of $W_{de}$ energy through the tiny adapters); and \texttt{R3c} ($7.88$\,KiB, $0$ adapters) collapsed to $L=1.8058$ and flipped the return eigenvalue expansive ($\rho_{\max}=1.137$).
+
+\paragraph{Level-4 Tensor Mode Emergence and Level-5 Residual Autopsy under $2\times$ Widening.}
+Widening \texttt{v5} ($26.36$\,KiB) to \texttt{v6-Wide} ($90.55$\,KiB, zero equation changes) slashed untouched \texttt{v5\_val} ($8\text{k}$) loss $0.558\to 0.419$ ($\mathrm{ValS}_{30}$ $95.2\to 97.0\%$, $\mathrm{Top1}$ $69.7\to 71.3\%$), \texttt{w3b\_val} ($4\text{k}$) $1.244\to 0.996$, and zero-shot \texttt{Hex9} ($4\text{k}$) $1.219\to 1.005$ ($0.000\%$ illegal moves). Crucially, Level-3/4 spectroscopy revealed \emph{linear} $1.9\times$--$2.1\times$ rank growth across every composite operator---$Q^\top K$ $r_{\mathrm{eff}}$ $2.00/4\to 4.23/8$ ($2.12\times$), $W_o W_v$ Even $8.75/16\to 17.56/32$ ($2.01\times$, MP99 outliers $2\to 4$), Linear MLP $10.86/40\to 18.64/80$ (MP99 outliers $2\to 5$), 3-pt $T_{abc}$ HOSVD $(18.7,26.1)\to(35.7,51.1)$---while 4-point quartic symmetrization $Q_{abcd}$ surged to \textbf{$+10.58\sigma$} ($Q_{\mathrm{sym}}=36.5\%$, $Q_{s_1}=+6.36\sigma$, $Q_{\mathrm{eff\_r}}=-8.81\sigma$) and closed multi-operator loops surged ($\mathbf{h}_{wv}\cdot T_{\mathrm{sym}}$ $+3.67\sigma$, $W_o W_v\cdot\mathrm{PW}$ $+4.29\sigma$). Meanwhile, Level-5 output-residual probing across all $8{,}000$ \texttt{v5\_val} boards established \emph{zero} unextracted static graph signal ($4$-fold CV predicting $r_{\mathrm{val}}$ from exact 0--1 BFS shortest-path features gives $R^2=-0.0000$, $\mathrm{corr}=+0.023$; from frozen $309$-dim $X^\star$, $R^2=+0.0077$): $64.7\%$ ($156/241$) of remaining \texttt{v6-Wide} value errors occur in $11$--$30$-stone dead-heat ($|d_{\mathrm{opp}}-d_{\mathrm{my}}|\le 1$) global cuts with negative teacher-entropy correlation ($\mathrm{corr}(|\mathrm{res}|,H_{b28})=-0.274$), identifying sharp multi-ply tactical refutations.
+
+\subsection{Strip 2.5: 18-Block PRNG Battery, Row-Permutation Proof, and Quartic LG4 Extraction}
+Strip~2.5 ran Agent~3's full three-tier PRNG-replacement battery across $100.00\%$ of \texttt{v6-Wide}'s $86{,}959$ parameters ($92{,}726$\,B INT8 across $68$ tensors partitioned into $18$ functional blocks, $3$ $C_2\times\sigma$-equivariant Gaussian seeds $\{101,202,303\}$). \Cref{fig:prng_waterfall} and \cref{tab:s25_summary} report the decisive results:
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig2_prng_mp_paradox.pdf}
+\caption{Strip~2.5 exhaustive PRNG falsification and empirical proof of the Marchenko--Pastur Paradox on \texttt{90.55\,KiB PDEC1 v6-Wide} ($100\%$ of $86{,}959$ params / $92{,}726$\,B, $3$ seeds). \textbf{(a)}~Direct zero-retrain PRNG replacement (Test~1) fails on \textbf{0/18} blocks ($\Delta L\in[+0.268,+8.103]$); MP99-bulk PRNG (Test~2, amber diamonds) fails on \textbf{9/10} matrix blocks, led by \texttt{14\_S2\_cubic\_even} ($32.5\%$ bytes, bulk $\Delta L=+6.420$). \textbf{(b)}~While standalone matrices hug the MP99 edge ($1.10$--$1.58\times$), every composite cross-matrix contraction jumps sharply above it ($1.88$--$3.29\times$). \textbf{(c)}~Randomly permuting the $120$ hidden rows of \texttt{cb\_Wge} preserves $100.00\%$ of its exact singular values yet inflicts $\Delta L=+2.6495$ ($84.3\%$ of full PRNG destruction $+3.1415$), while replacing all $85.4\%$ Stage-2 MP-bulk parameters (\texttt{TierB}) collapses by $+4.8508\pm 0.9383$; only $2.59\%$ (\texttt{Tier0a}) passes cleanly.}
+\label{fig:prng_waterfall}
+\end{figure}
+
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+\item \textbf{0/18 Direct Pass and Catastrophic \texttt{TierB} MP-Bulk Collapse:} Every single block fails Test~1 ($\Delta L\in[+0.2675,+8.1027]$ on \texttt{v5\_val}; $[+0.5894,+9.9634]$ on \texttt{w3b\_val}). On full $B=2{,}000{+}2{,}000$ certification (Test~3 cumulative floor), replacing all $74{,}302$ Stage-2 non-MP99 bulk parameters (\texttt{TierB}, $85.4\%$ of the model) collapses \texttt{v5\_val} loss by \textbf{$+4.8508\pm 0.9383$} ($\mathrm{ValS}_{30}$ $-42.82\%$, $\mathrm{Top1}$ $-65.58\%$). Only \texttt{Tier0a} ($2{,}250$ bulk DOF $=2.59\%$: the $149$ dead $\sigma=+1$ readout weights, \texttt{Attn\_WoWv\_odd} lower $50\%$, \texttt{SE\_Wpm} rank-$8$ tail, and \texttt{Attn\_QK} rank-$4$ tail) passes simultaneous zero-retrain replacement cleanly ($\Delta L=+0.1074\pm 0.0090$ PRNG; $+0.0479$ ZERO).
+\item \textbf{Direct Empirical Confirmation of \cref{thm:mp_paradox,thm:perm_dominance}:} Individual Stage-2 matrices display textbook near-Gaussian MP bulk statistics (\texttt{cb\_Wge}: $\mathrm{KS}_{\mathcal N}=0.0159$, $s_1/s_{\mathrm{MP}+}=1.127$, $90\%$ MP bulk; \texttt{cb\_Wue}: $\mathrm{KS}_{\mathcal N}=0.0109$, $s_1/s_{\mathrm{MP}+}=1.140$). Yet every composite contraction leaps above the MP edge: $Q^\top K$ ($3.285\times$, $88.8\%$ energy in rank~$4$), $p_U^\top p_V$ ($2.325\times$), $W_2 W_1$ ($2.260\times$), $W_o W_v$ even ($2.137\times$), $W_d c_0 W_u$ ($2.085\times$), and gate--up cross-Gram $W_g W_u^\top$ ($1.876\times$, $r_{\mathrm{MP}}=7$). Applying Agent~3's \textbf{causal row-permutation control} (\texttt{Cubic\_Wge\_hidden\_PERM\_control}) preserves $100.00\%$ of \texttt{cb\_Wge}'s singular values, norms, and entry CDF, yet inflicts \textbf{$\Delta L=+2.6495$, $\Delta\mathrm{Top1}=-49.99\%$, $\Delta\mathrm{ValS}=-23.88\%$} (\texttt{w3b\_val} $+2.0545$)---accounting for \textbf{$84.3\%$} of full \texttt{cb\_Wge} PRNG destruction ($+3.1415$)!
+\item \textbf{Automated Level-2/3 Extraction of Two New First-Principles Laws (\cref{fig:lg4_strip3b}a,b):}
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+  \item \emph{Dissipative Quartic Landau--Ginzburg Stabilizer in \#1 Block \textup{\texttt{14\_S2\_cubic\_even}} ($32.5\%$ bytes, Test-2 bulk $\Delta L=+6.4203$):} Across all $120$ hidden neurons (isotropic null $1/\sqrt{80}=0.1118$, $\E[|\cos|]_{\mathrm{null}}=0.0892$), Level-3 alignment detects \textbf{$\mathrm{mean}\cos(\mathbf{w}_{u,i},\mathbf{w}_{d,i})=-0.1614$ ($z=-15.81\sigma$)}, \textbf{$\mathrm{mean}|\cos|=0.2469$ ($z=+25.63\sigma$)}, strictly negative on \textbf{$101/120=84.2\%$}. Simultaneously, $c_{1,i}>0$ on $120/120$ ($100.0\%$, mean $+0.9117$), $c_{2,i}>0$ on $110/120$ ($91.7\%$, mean $+0.4372$, $\mathrm{corr}(c_1,c_2)=-0.648$), while $c_0$ is nearly redundant (\texttt{ZERO\_c0}: $+0.0974\,\Delta L$ vs.\ \texttt{ZERO\_c1} $+0.8526$, \texttt{ZERO\_c2} $+0.7623$, \texttt{ONLY\_c0} $+3.0136$). Factoring $\mathbf{w}_{d,i}=-\lambda_i\mathbf{w}_{u,i}+\mathbf{w}_{d,i}^\perp$ yields a strictly negative-definite quartic complex Ginzburg--Landau~\cite{aranson2002} restoring force ($11.31\%$ of $W_{de}$ energy $=4.5\times$ null) coupled to an $88.7\%$-energy high-rank ($r_{\mathrm{eff}}=67.24/80$) router $\mathbf{w}_{d,i}^\perp$:
+  \begin{equation}\label{eq:lg4_extracted}
+  \Delta x_{\mathrm{cb}} = \sum_{i=1}^{m_e}\bigl(-\lambda_i\mathbf{w}_{u,i}+\mathbf{w}_{d,i}^\perp\bigr)\Bigl(c_{1,i}(\mathbf{w}_{g,i}\!\cdot\!x)+c_{2,i}(\mathbf{w}_{g,i}\!\cdot\!x)^2\Bigr)(\mathbf{w}_{u,i}\!\cdot\!x),\quad x\cdot\Delta x_{\mathrm{LG4}}\le 0.
+  \end{equation}
+  \item \emph{Diagonal-Dominant Diffusion vs.\ Vestigial $C_2$-Flip in \#2 Block \textup{\texttt{09\_S2\_pw}} ($13.8\%$ bytes):} Level-2 decomposition shows \texttt{PW\_DW} carries $57.5\%/55.8\%$ of \texttt{pw\_pp}/\texttt{pw\_pm} energy with \textbf{$23.8\%/26.1\%$ strictly on the diagonal ($9.5\times$--$10.4\times$ random null $2.5\%$; PRNG $\Delta L=+2.8339$)}, motivating $W_{\mathrm{pw,DW}}=\mathrm{diag}(\mathbf{d}_{\mathrm{DW}})+W_{\mathrm{pw,mix}}$, whereas the $C_2$-flip stencil (\texttt{07\_S2\_fl + PW\_FL}, $3{,}424$p) sits at the MP edge ($s_1/s_{\mathrm{MP}+}=0.97$--$1.07$) with $12.6\times$ weaker causal impact (\texttt{ZERO} $\Delta L=+0.1571$).
+  \end{itemize}
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Selected Strip~2.5 PRNG Test~1/2/3 diagnostics on \texttt{90.55\,KiB PDEC1 v6-Wide} (top: key failing/clean blocks; bottom: full $B=2{,}000{+}2{,}000$ cumulative PRNG floors and causal row-permutation proof; $3$ seeds).}
+\label{tab:s25_summary}
+\resizebox{\linewidth}{!}{%
+\scriptsize
+\setlength{\tabcolsep}{2.9pt}
+\begin{tabular}{@{}lrrrrrrrl@{}}
+\toprule
+Block / Diagnostic Probe & Params (Byte\%) & $\max\frac{s_1}{s_{\mathrm{MP}+}}$ & Bulk\% & Test~1 \texttt{v5} $\Delta L$ & Test~2 PRNG $\Delta L$ & Zero-Bulk $\Delta L$ & \texttt{v5} $\Delta$Top1 & Operational Verdict \\
+\midrule
+\texttt{14\_S2\_cubic\_even} & 29{,}160 (32.5\%) & 1.575 & 94.4\% & $+6.8111\pm 1.213$ & \textbf{$+6.4203\pm 0.547$} & $+6.4367$ & $-59.24\%$ & FAIL (\#1 Byte$\times\Delta L$, LG4) \\
+\texttt{09\_S2\_pw} & 12{,}544 (13.8\%) & 1.520 & 94.1\% & $+4.3500\pm 0.223$ & $+3.0884\pm 0.245$ & $+2.2755$ & $-55.47\%$ & FAIL (\#2, $10\times$ diag DW) \\
+\texttt{13\_S2\_se} & 11{,}480 (13.0\%) & 1.229 & 92.8\% & $+3.5473\pm 0.139$ & $+2.4974\pm 0.270$ & $+2.2223$ & $-49.34\%$ & FAIL (\#3, \texttt{SE\_Wpm} $r{=}8$ clean) \\
+\texttt{11\_S2\_att\_vo} & 6{,}144 (7.0\%) & 1.264 & 94.8\% & $+2.2156\pm 0.410$ & $+1.6828\pm 0.148$ & $+0.8687$ & $-23.30\%$ & FAIL (odd lower $50\%$ clean) \\
+\texttt{10\_S2\_att\_qk} & 1{,}280 (1.4\%) & 1.289 & 86.2\% & $+1.0000\pm 0.081$ & \textbf{$+0.1093\pm 0.032$} & $+0.0586$ & $-7.68\%$ & NEAR-PASS ($r{=}4/8$ clean) \\
+\texttt{07\_S2\_fl} ($C_2$-flip) & 224 (0.5\%) & \textbf{0.972} & 100.0\% & $+0.2675\pm 0.026$ & --- & $+0.1571^\dagger$ & $-8.98\%$ & Weakest (vestigial branch) \\
+\midrule
+\textbf{\texttt{Cubic\_Wge\_hidden\_PERM}} & 9{,}600 ($0$ SV $\Delta$) & 1.127 & 90.0\% & \textbf{$+2.6495$} & \emph{(100\% exact SVs)} & --- & \textbf{$-49.99\%$} & \textbf{CAUSAL PROOF (84.3\% PRNG)} \\
+\texttt{Tier0a\_StrictClean\_ZERO} & 2{,}250 (2.59\%) & --- & --- & --- & --- & \textbf{$+0.0479$} & $-1.10\%$ & CLEAN PASS ($B{=}2\text{k}$) \\
+\texttt{Tier0a\_StrictClean\_PRNG} & 2{,}250 (2.59\%) & --- & --- & --- & \textbf{$+0.1074\pm 0.009$} & --- & $-2.05\%$ & CLEAN PRNG FLOOR ($B{=}2\text{k}$) \\
+\textbf{\texttt{TierB\_S2\_BelowMP99\_PRNG}} & \textbf{74{,}302 (85.4\%)} & --- & --- & --- & \textbf{$+4.8508\pm 0.938$} & --- & \textbf{$-65.58\%$} & \textbf{DECISIVE FAIL ($B{=}2\text{k}$)} \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\scriptsize
+$^\dagger$Combined zeroing of \texttt{07\_S2\_fl} + \texttt{PW[:,40:80]} ($3{,}424$p); baseline $B=2{,}000$ \texttt{v5\_val} $L=0.3996$, $\mathrm{ValS}_{30}=97.64\%$, $\mathrm{Top1}=71.75\%$.
+\end{table}
+
+\subsection{Strip 3B: Live Frozen-PRNG Reservoir Falsification Under the Hard \texorpdfstring{$\le 64$\,KiB}{<= 64 KiB} Ceiling}\label{sec:strip3b}
+Strip~2.5's causal row-permutation proof established that \texttt{cb\_Wge} and \texttt{cb\_Wue} fail zero-retrain PRNG replacement largely due to basis alignment with \texttt{cb\_Wde}. Per \cref{thm:perm_dominance}, only \textbf{Agent~3's Test~3 (frozen-PRNG reservoir retraining)} can settle whether the four individually MP-flat cubic basis matrices (\texttt{cb\_Wge}, \texttt{cb\_Wue}, \texttt{cb\_Wgo}, \texttt{cb\_Wuo}; $23{,}680$ parameters, $\mathrm{KS}_{\mathcal N}=0.011$--$0.021$, \texttt{cb\_Wuo} having $r_{\mathrm{MP}}=0$) constitute a genuine $0$-byte random cubic feature reservoir once the explicit LG4 stabilizer $-\lambda_i\mathbf{w}_{u,i}$, diagonal diffusion $\mathbf{d}_{\mathrm{DW}}$, and return router $\mathbf{w}_{d,i}^\perp$ are retrained around them!
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig3_lg4_strip3b.pdf}
+\caption{Automated Level-3 discovery of the dissipative quartic Landau--Ginzburg stabilizer and live Strip~3B Test-3 falsification under the hard $\le 64$\,KiB ceiling. \textbf{(a)}~Per-neuron cosine alignment in \texttt{14\_S2\_cubic\_even} ($120$ channels, $d=80$) reveals $-15.81\sigma$ signed ($+25.63\sigma$ abs) anti-alignment between $\mathbf{w}_{u,i}$ and $\mathbf{w}_{d,i}$ ($84.2\%$ negative, $c_1>0$ on $100\%$, $c_2>0$ on $91.7\%$). \textbf{(b)}~Causal term ablations (\texttt{ZERO\_c0}: $+0.10$ vs.\ \texttt{ONLY\_c0}: $+3.01$) and SVD/subspace sweeps expose a genuinely high-rank ($r_{\mathrm{eff}}=67.2/80$) nonlinear manifold. \textbf{(c)}~Live Strip~3B apples-to-apples \texttt{ep 2/4/6/8} \texttt{DEV} curves on $500\text{k}$ data: freezing $23{,}680$ cubic basis weights to $0$-B PRNG ($60.57$\,KiB $\le 64$\,KiB) cleanly fails the pre-registered gate ($0.7171>0.680$ vs.\ \texttt{v6-Wide} $0.6312$), proving the cubic basis encodes non-PRNG tactics---while simultaneously re-discovering $\lambda_i>0$ ($73.3\%$, $-16.07\sigma$ effective LG4 anti-alignment) organically from $\lambda_i(0)=0$.}
+\label{fig:lg4_strip3b}
+\end{figure}
+
+Combining Strip~2.5's clean structural peels (dropping the $149$ dead readout indices, halving \texttt{Attn\_QK} $d_h{:}4\to 2$ and \texttt{WoWv\_odd} $d_{vo}{:}8\to 4$, rank-$8$ \texttt{SE\_Wpm}, dropping vestigial \texttt{07\_fl+PW\_FL} and $c_0$, adding $+464$\,B FP16 for explicit $\bm\lambda$ and $\mathbf{d}_{\mathrm{DW}}$) with freezing all $23{,}680$ cubic basis weights to seeded $C_2\times\sigma$-equivariant Gaussian PRNG ($+64$\,B seed/scale header) yielded an independently audited payload of \textbf{$62{,}028$\,B ($60.57$\,KiB $\le 64$\,KiB PASS)}: $57{,}005$ trainable parameters $+$ $23{,}680$ $0$-byte PRNG weights. Independent post-training FP64 audits confirmed $\Bv=-\partial\Hc/\partial\Sv\le 3.49\times 10^{-16}$, $C_2\le 3.20\times 10^{-14}$, $\sigma\le 3.64\times 10^{-14}$, zero head-health alerts, and bit-exact PRNG regeneration ($\mathrm{prng\_max\_drift}=0.0$ across all four buffers and EMA).
+
+We pre-registered a strict binary falsification gate at epoch~8 on $4{,}001$ held-out \texttt{v5\_dev} boards against \texttt{90.55\,KiB v6-Wide} ($0.6312$): \texttt{PASS} ($\mathrm{DEV}\ L\le 0.655$) vs.\ \texttt{FAIL} ($\mathrm{DEV}\ L>0.680$). Trained from scratch on identical $500\text{k}$ data (\cref{fig:lg4_strip3b}c), Strip~3B produced two sharp, simultaneous scientific verdicts:
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+\item \textbf{Honest Negative --- Operational PRNG Reservoir Hypothesis FALSIFIED:} Across epochs $2,4,6,8$, Strip~3B tracked $\mathrm{DEV}\ L = 0.9160 \to 0.7824 \to 0.7337 \to \mathbf{0.7171}$ (train $0.7050$; untouched $8\text{k}$ \texttt{v5\_val} INT8 $L=0.6111$, $\mathrm{ValS}_{30}=94.02\%$, $\mathrm{Top1}=68.14\%$, $0.000\%$ illegal moves; \texttt{w3b\_val} $1.3290$; \texttt{Hex9} $1.3169$)---beating \texttt{26.36\,KiB v5} at ep~8 ($0.7762$) yet locking a flat \textbf{$+0.0859$\,L underfitting gap} against \texttt{v6-Wide} ($0.8359\to 0.6829\to 0.6475\to 0.6312$, train $0.6228$). Crucially, Stage-1 PDE performance was $100\%$ unaffected ($\mathrm{auxKL}=2.548$ vs.\ \texttt{v6-Wide} $2.554$, $\xi_{\mathrm{PDE}}=2.41/2.98$, $\rho_{\max}=0.878<1$), isolating the entire deficit strictly to Stage-2's frozen cubic basis. Per \cref{alg:peel}, the algorithm stopped Strip~3B at epoch~8, logged \texttt{FAIL} verbatim, and routed directly to \textbf{Strip~3C} (iso-byte $\le 64{,}000$\,B comparison between explicit rank-$8$ factorization covering $W_g W_u^\top$'s $7$ MP99 outliers plus frozen PRNG tail at $63{,}940$\,B and a $100\%$ plastic control at $63{,}888$\,B).
+\item \textbf{Universal Positive --- Organic $-16.07\sigma$ Re-Discovery of the Quartic LG4 Stabilizer from $\lambda=0$:} Even when initialized unconstrained at $\lambda_i(0)\equiv 0.0000$ on completely frozen i.i.d.\ random directions $\mathbf{w}_{u,i}^{\mathrm{PRNG}}$, gradient descent organically drove \textbf{$\lambda_i>0$ on $88/120=73.33\%$ of neurons} ($\mathrm{mean}=+0.04154$, $\mathrm{med}=+0.04444$, $\max=+0.22262$), reproducing an effective alignment \textbf{$\cos(\mathbf{w}_{u,i}^{\mathrm{PRNG}}, \mathbf{w}_{d,i}^{\mathrm{eff}})=-0.1640$ ($z=-16.07\sigma$, $\mathrm{mean}|\cos|=0.2371$ [$+24.04\sigma$], $94/120=78.3\%$ negative)}---matching \texttt{v6-Wide}'s $-0.1614$ ($-15.81\sigma$) to $0.003$! The single scalar $\lambda_i$ absorbed $78.6\%$ of the total alignment (residual $\cos(\mathbf{w}_{u,i}^{\mathrm{PRNG}},\mathbf{w}_{d,i}^\perp)=-0.0352$), while $c_1$ ($+0.8778$, $100.0\%>0$), $c_2$ ($+0.3708$, $93.3\%>0$), and diagonal diffusion $\mathbf{d}_{\mathrm{DW}}$ ($|\mathrm{mean}|=0.1243$, $\max=0.3315$) all re-emerged independently. This provides a textbook causal confirmation of Agent~2's derived Strip-2.5 physical laws.
+\end{enumerate}
+
+\paragraph{Closing the Second Loop: Post-Strip-3B Automated Residual Spectroscopy.}
+Re-running Agent~2 (\cref{alg:interpret}) immediately on Strip~3B's trained checkpoint (\texttt{ep 8}) and \texttt{v6-Wide}'s $W_g W_u^\top$ outliers demonstrates a full second cycle of the algorithm in action:
+(i)~The $240$\,B analytical vector $\bm\lambda$ peeled the even-sector $(\mathbf{w}_{u,i},\mathbf{w}_{d,i}^\perp)$ residual all the way to \textbf{pure Gaussian null} ($\mathrm{mean}|\cos|=0.0818$, $z=-1.20\sigma$; causal zero-ablation $\Delta L=+0.1046$ on \texttt{v5\_val}, $+0.1341$ on \texttt{w3b\_val}), while the $224$\,B diagonal diffusion vector $\mathbf{d}_{\mathrm{DW}}$ absorbed $\approx 78\%$ of \texttt{PW\_DW}'s diagonal energy (residual diagonal fell $23.8\%/26.1\%\to 6.4\%/5.5\%$; causal zero-ablation $+0.1824$ \texttt{v5\_val}, $+0.3611$ \texttt{w3b\_val}).
+(ii)~In the remaining residual, Agent~2 automatically uncovered \emph{two more universal pullback laws}---an odd-sector quartic LG4 alignment $\cos(\mathbf{w}_{uo,i}^{\mathrm{PRNG}},\mathbf{w}_{do,i})=-0.1807$ ($z=-6.46\sigma$, $72.5\%$ negative, independently matching \texttt{v6-Wide}'s $-0.1432$ [$-5.12\sigma$]) and a sign-symmetric quadratic cross-gate pullback $\mathrm{mean}|\cos(\mathbf{w}_{ge,i}^{\mathrm{PRNG}},\mathbf{w}_{de,i}^\perp)|=0.1500$ ($z=+9.88\sigma$, matching \texttt{v6-Wide}'s $+10.21\sigma$)---plus a clean activation-scale distortion ($4.37\times$ odd-cubic inflation from fixed $1/\sqrt{80}$ PRNG variance, fixable by $4$ learnable scalar variance parameters $=8$\,B).
+(iii)~Finally, projecting \texttt{v6-Wide}'s $7$ $W_g W_u^\top$ MP99 outliers ($1.88\times$\,MP) and $3$ \texttt{cb\_Wgo} outliers onto $153$ explicit Stage-1 spinor invariants ($-\Sv\cdot\Bv$, $\|\Sv\times\Bv\|$, $\|\nabla_{\hexs}\Sv\|^2$, skyrmion density, geometry) proved that all $7$ $W_g W_u^\top$ modes lock onto a single shared $7$-dimensional input subspace ($\cos=0.882$--$0.903$), with $5/7$---including the strongest outlier \texttt{GH\#1} ($R^2_{\mathrm{S1}}=0.115$, $4.6\times$ below random null)---encoding emergent multi-tick collective evaluation fields rather than static Stage-1 invariants. This explains mathematically why $0$-rank PRNG failed in Strip~3B and directly grounds Strip~3C's structured low-rank factorization.
+
+\subsection{Calibrated Equal-Clock Playing Strength and Opening-Book Bias Deconvolution}\label{sec:elo}
+Because Test~3 requires invariance of \emph{unbiased downstream performance}, we rigorously calibrated equal-clock Hex playing strength across Strips~0--2 on the established \texttt{Hex11-MoHex-RAVE} scale via exact FP64 Joint Bradley--Terry MLE ($N=768$ real games on $32$ \texttt{KataHex}-verified zero-bias \texttt{fair50} openings with $|v_{\mathrm{KH}}|\le 0.049$, $\beta\equiv 0$, $0$ pseudo-edges, $1{,}088/1{,}088$ total games independently replayed with $0$ errors; free color-aware check yields $\beta_{\mathrm{fair50}}=+66.5\pm 45.3$\,Elo, agreeing within $8$--$44$\,Elo across a $2{,}000$-Elo span). \Cref{tab:elo_full} and \cref{fig:elo_traj} report every engine's concrete calibrated Absolute Elo---including the strongest external reference \texttt{258\,MB KataHex-b28}---alongside exact $W/N$, Black/White splits, covariance-propagated Wald $95\%$ CIs, and actual measured $\mathrm{ms/move}$ and NPS.
+
+\begin{table}[t]
+\centering
+\caption{Certified strict equal-clock playing strength on the calibrated \texttt{Hex11-MoHex-RAVE} Absolute Elo scale (\texttt{RAVE11-16K}$=1700$, \texttt{RAVE11-64K}$=1820$, \texttt{MoHex~1.0}$=2000$, \texttt{MoHex~2.0}$\approx 2250$; $N=768$ zero-bias \texttt{fair50} Joint BT-MLE, $\beta\equiv 0$; $1{,}088/1{,}088$ total games independently replayed, $0$ errors). Pairwise $\Delta\mathrm{Elo}$ $95\%$ CIs for all \texttt{fair50} Joint BT-MLE matchups are exact covariance-propagated Wald intervals. \textbf{Honest Verdict:} \texttt{90.55\,KiB v6-Wide} achieves $+763/+961$\,Elo scaling over \texttt{v4} and sits $\approx +1{,}000$\,Elo above \texttt{MoHex~2.0}, \emph{but} is \textbf{NOT a breakthrough} over \texttt{258\,MB KataHex-b28} ($-273$ CPU 1T, $-720$ RTX~4090).}
+\label{tab:elo_full}
+\resizebox{\linewidth}{!}{%
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Matchup ($A$ vs.\ $B$, 200\,ms/mv unless noted) & Book (B\%) & $W/N$ (B, W) & Win 95\% CI & $\Delta\mathrm{Elo}$ [95\% CI] & $A/B$ ms/mv & $A/B$ NPS & Calibrated Abs.\ Elo ($A$ / $B$) \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{(a) Historical Biased 2-Ply Opening Book (\texttt{std\_bal}: $+0.643$ raw Black ply-2 advantage; severely compresses top ratings)}} \\
+\texttt{90.6\,KiB v6-Wide} GPU \texttt{T2} vs.\ \texttt{KataHex} 16T & \texttt{std\_bal} (96.9\%) & 30/64 (30/32, 0/32) & [35.2, 58.9] & $-22$ [$-106$, $+63$] & 136.0 / 195.3 & 65.6k / 1.5k & $2576{\pm}167$ / $2598{\pm}144^\dagger$ \\
+\texttt{90.6\,KiB v6-Wide} CPU 1T \texttt{T2} vs.\ \texttt{KataHex} 1T & \texttt{std\_bal} (93.8\%) & 14/32 (14/16, 0/16) & [28.2, 60.7] & $-44$ [$-163$, $+75$] & 131.9 / 281.2 & 1.58k / 7.7 & $2479{\pm}147$ / $2523{\pm}86^\dagger$ \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{(b) Certified Zero-Bias Unbiased Openings (\texttt{fair50}, $N=768$ Joint BT-MLE $\beta\equiv 0$, overall Black $53.0\%$; plus 1-ply fair \& 8T checks)}} \\
+\texttt{31.8\,KiB Conv-ViT} CPU 1T vs.\ \texttt{RAVE11-64K} & \texttt{fair50} & 51/64 (27/32, 24/32) & [68.3, 87.7] & $+238$ [$+132$, $+343$] & 184.0 / 297.0 & 1.49k / --- & $2058{\pm}106$ / $1820$ (anchor) \\
+\texttt{26.4\,KiB v5} CPU 1T \texttt{T2} vs.\ \texttt{26.2\,KiB v4} 1T & \texttt{fair50} & 60/64 (31/32, 29/32) & [85.0, 97.5] & $+470$ [$+295$, $+646$] & 128.9 / 164.9 & 3.32k / 5.0k & $2763{\pm}227$ / $2293{\pm}143$ \\
+\texttt{90.6\,KiB v6-Wide} CPU 1T \texttt{T2} vs.\ \texttt{v5} 1T & \texttt{fair50} & 54/64 (30/32, 24/32) & [73.6, 91.3] & $+293$ [$+176$, $+410$] & 145.3 / 147.5 & 1.46k / 3.32k & $3056{\pm}255$ / $2763{\pm}227$ \\
+\textbf{\texttt{90.6\,KiB v6-Wide} CPU 1T \texttt{VC=OFF} vs.\ \texttt{KataHex} 1T} & \textbf{\texttt{fair50}} & 5/64 (2/32, 3/32) & [3.4, 17.0] & $-429$ [$-587$, $-270$] & 194.1 / 262.8 & 1.57k / 7.7 & \textbf{2900$\pm$321 / 3329$\pm$279} \\
+\textbf{\texttt{90.6\,KiB v6-Wide} CPU 1T \texttt{T2} vs.\ \texttt{KataHex} 1T} & \textbf{\texttt{fair50}} & \textbf{11/64 (7/32, 4/32)} & \textbf{[9.9, 28.2]} & \textbf{$-$273 [$-$386, $-$160]} & \textbf{132.3 / 278.6} & \textbf{1.51k / 7.7} & \textbf{3056$\pm$255 / 3329$\pm$279} \\
+\texttt{90.6\,KiB v6-Wide} CPU 8T 500\,ms vs.\ \texttt{KataHex} 8T & \texttt{fair50} & 4/32 (2/16, 2/16) & [5.0, 28.1] & $-338$ [$-513$, $-163$] & 329.5 / 722.3 & 6.96k / --- & standalone H2H ($B{>}3329$)$^\ddagger$ \\
+\texttt{26.4\,KiB v5} GPU \texttt{T2} vs.\ \texttt{26.2\,KiB v4} GPU & \texttt{fair50} (53.1\%) & 31/32 (16/16, 15/16) & [84.3, 99.4] & $+597$ [$+251$, $+942$] & 125.5 / 160.9 & 91.0k / 155k & $2867{\pm}393$ / $2271{\pm}187$ \\
+\texttt{90.6\,KiB v6-Wide} GPU \texttt{T2} vs.\ \texttt{v5} GPU & \texttt{fair50} (54.7\%) & 57/64 (30/32, 27/32) & [79.1, 94.6] & $+364$ [$+228$, $+501$] & 139.1 / 144.9 & 81.9k / 83.8k & $3232{\pm}416$ / $2867{\pm}393$ \\
+\textbf{\texttt{90.6\,KiB v6-Wide} GPU \texttt{T2} vs.\ \texttt{KataHex} 16T} & \textbf{\texttt{fair50} (51.6\%)} & \textbf{1/64 (1/32, 0/32)} & \textbf{[0.3, 8.3]} & \textbf{$-$720 [$-$1063, $-$377]} & \textbf{136.2 / 189.5} & \textbf{77.6k / 1.5k} & \textbf{3232$\pm$416 / 3951$\pm$539} \\
+\textbf{\texttt{90.6\,KiB v6-Wide} GPU \texttt{VC=OFF} vs.\ \texttt{KataHex} 16T} & \textbf{\texttt{fair50} (51.6\%)} & \textbf{1/64 (1/32, 0/32)} & \textbf{[0.3, 8.3]} & \textbf{$-$720 [$-$1063, $-$377]} & 180.7 / 160.8$^\S$ & 254.9k / 1.5k & \textbf{3232$\pm$639 / 3951$\pm$539} \\
+\texttt{90.6\,KiB v6-Wide} GPU \texttt{T2} vs.\ \texttt{KataHex} 16T & 1-ply fair (46.9\%) & 1/32 (0/16, 1/16) & [0.6, 15.7] & $-597$ [$-902$, $-291$] & 142.2 / 195.4 & 79.6k / 1.5k & $3232{\pm}416$ / $3951{\pm}539$ \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\scriptsize
+$^\dagger$Compressed naive \texttt{std\_bal} Joint BT-MLE ($N=1{,}768$): forced Black openings masked both \texttt{v6-Wide}'s true $-720$\,Elo gap and \texttt{KataHex-b28}'s $+622$\,Elo GPU-vs-CPU scaling ($3329\to 3951$). $^\ddagger$Standalone 8T 500\,ms H2H against unanchored \texttt{KataHex} 8T 500\,ms (strictly stronger than 1T 200\,ms $3329$\,Elo; opponent NPS unlogged). $^\S$Strict $A\le B$ held on \texttt{v6-Wide}'s win ($182.6\le 197.8$\,ms/mv); early opponent virtual-connection resignation shortened loss times on \texttt{VC=OFF}.
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig4_trajectory_elo.pdf}
+\caption{End-to-end compression--strength trajectory and opening-book bias deconvolution on \texttt{Hex11-MoHex-RAVE}. \textbf{(a)}~Stored INT8 payload size (log KiB) vs.\ certified zero-bias \texttt{fair50} ($\beta\equiv 0$, $N=768$) calibrated Absolute Elo with $95\%$ CIs: analytical unstarving and width scaling (\texttt{v4}$\to$\texttt{v5}$\to$\texttt{v6-Wide}) add $+763$\,Elo (CPU 1T) and $+961$\,Elo (RTX~4090) at $2{,}850\times$ smaller size than $258$\,MB \texttt{KataHex-b28}, while honestly trailing \texttt{KataHex-b28} by $-273$ (CPU 1T) and $-720$\,Elo (RTX~4090). \textbf{(b)}~Deconvolution of the historical \texttt{std\_bal} opening-book catch: \texttt{std\_bal}'s $+0.643$ raw ply-2 Black bias compressed top win rates near $50\%$, hiding both \texttt{v6-Wide}'s true $-720$\,Elo gap and \texttt{KataHex-b28}'s $+622$\,Elo GPU-vs-CPU scaling.}
+\label{fig:elo_traj}
+\end{figure}
+
+\paragraph{Importance of Unbiased Downstream Evaluation in Agent~3.}
+\Cref{fig:elo_traj}b illustrates why Agent~3's Test~3 demands \emph{unbiased} downstream evaluation alongside validation loss. On our historical 2-ply opening book (\texttt{std\_bal}, $96.9\%$ Black wins), \texttt{90.55\,KiB v6-Wide} scored $30/64=46.9\%$ ($-22$\,Elo) against \texttt{258\,MB KataHex-b28} 16T GPU---an illusion created because \texttt{std\_bal} handed Black a $+0.643$ raw ply-2 advantage, capping every strong engine's score near $50\%$ and even compressing \texttt{KataHex-b28}'s own GPU-vs-CPU scaling to $+75$\,Elo! Switching to zero-bias \texttt{fair50} openings ($53.0\%$ overall Black wins, corroborated by 1-ply swap-fair $1/32$, $46.9\%$ Black) cleanly resolved \texttt{KataHex-b28}'s true $+622$\,Elo GPU scaling ($3329\to 3951$\,Elo), \texttt{v6-Wide}'s real $+156$\,Elo CPU 1T Tier-2 solver gain ($2900\to 3056$\,Elo while using $32\%$ less wall time, $132.3$ vs.\ $194.1$\,ms/mv), and the honest $-720$\,Elo GPU midgame cut-reading gap (driven by plies $10$--$26$ false optimism, matching Level-5's $11$--$30$-stone dead-heat cut autopsy!).
+
+% =============================================================================
+\section{Anti-Ad-Hoc Governance: Why Agent 4 Is Structurally Required}\label{sec:audit}
+% =============================================================================
+In iterative physics-guided machine learning, the greatest silent failure mode is \emph{ad-hoc drift}: gradually bolting hand-tuned shaping exponents, empirical normalizers, stealth regime switches, or discrete co-processors onto a nominal PDE until the claimed ``physics'' is indistinguishable from brittle heuristic engineering. To test whether our closed-loop governance actually prevents ad-hoc drift in practice, we conducted an independent line-by-line source-code audit comparing two parallel research tracks within the same broader program:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Track A --- Hex \texttt{PDEC1} Governed by Peel-to-PRNG (CLEAN PASS: Zero Random Physics Tweaks):} Line-by-line inspection across \texttt{v4} ($26.24$\,KiB) $\to$ \texttt{v5} ($26.36$\,KiB) $\to$ \texttt{v6-Wide} ($90.55$\,KiB) confirmed that all Stage-1 Chiral $\Sph$-LLG PDE routines and all Stage-2 Pure-Cubic Catcher forward equations are \emph{bit-for-bit identical}. Every deployed addition across Strips~1--3B traced strictly to a verified Level~1--5 diagnostic: the training-only $0$-B auxiliary PDE head (fixing \texttt{v4}'s $0/4$ underdamped starvation), \texttt{val\_pol\_pool} (capturing the $84.1^\circ$ orthogonal $+21.6\%$ value axis), explicit $-\lambda_i\mathbf{w}_{u,i}$ (capturing the $-15.81\sigma$ quartic LG4 alignment), and $\mathrm{diag}(\mathbf{d}_{\mathrm{DW}})$ (capturing $10\times$ diagonal diffusion).
+\item \textbf{Track B --- Exploratory SAT/EDA Continuous ODE Solvers Without Agent-4 Provenance Gating (3 Major Flags Caught):} Five exploratory continuous-time ODE solvers for Boolean satisfiability and 2D electronic design automation routing---built around genuine first-principles mathematical cores (conservative $\Sph$-LLG clause fields, exact $O(M)$ Legendre--Schur dual Hamiltonians, bidirectional $\ell_\infty$-max Tropical Yukawa propagation, Parisi-$y$ Bloch-sphere Survey Propagation, and $\mathbb{Z}_2$ cycle holonomy)---were audited line by line. Four of the five had accumulated \textbf{$13$--$25+$ hand-tuned constants and heuristics} outside their variational core: surrogate non-exact adjoint derivatives dropping denominator chain-rule terms, stacked empirical normalizers and $6$th-power saturation thresholds ($\Pi_c^6$), non-variational polar kicks, a periodic discrete bounded-width symbolic resolution co-processor masquerading inside an ODE loop, and one \emph{stealth graph-topology cutoff} ($\bar\rho_4 > 0.36$) that silently switched off Survey Propagation on loopy 2D grids to mask a $50\%$ failure mode! Crucially, once Agent~4 caught and stripped these ad-hoc knobs back to the clean exact chain-rule adjoint ODE ($\le 5$ physical parameters), the stripped first-principles equation \emph{beat} the $22$-knob hand-tuned variant on $3/4$ benchmarks!
+\end{itemize}
+
+\begin{keybox}[amberc]{Agent-4 Provenance Whitelist for Admissible Operator Additions}
+\footnotesize
+An operator term $\Oc_{k+1}$ is admitted to the sealed analytical stack $\Fc_{\mathrm{ana}}^{(k+1)}$ \textbf{only} if it satisfies every item on the following \textbf{whitelist}:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt,topsep=1pt]
+\item \textbf{Spectral Provenance:} Direct citation to a quantified L1--L5 spectroscopy signature ($|z|\ge 4\sigma$, MP99 outlier $>1.5\times$, diagonal dominance $>5/d$, or Ginibre outlier) in Strip~$k$'s PRNG-failing block;
+\item \textbf{Causal Necessity:} Demonstrated ablation impact on untouched held-out validation splits and organic re-emergence from neutral initialization (exemplified by Strip~3B's $\lambda_i(0)=0\to 73.3\%>0$, $-16.07\sigma$ confirmation);
+\item \textbf{Exact Variational / Symmetry Audit:} FP64 verification of $\Bv=-\partial\Hc/\partial\Sv$ (for conservative blocks), exact $G$-equivariance ($<10^{-12}$), bit-exact $\mathrm{drift}_{\mathrm{PRNG}}\equiv 0.0$, and strict stored-byte compliance $B(\Theta_{k+1})\le B_{\max}$;
+\item \textbf{Zero Stealth Switching \& Append-Only Logging:} No discontinuous topology switches or unlogged post-hoc tuning; every failed peel, negative reservoir test, and evaluation-bias discovery is permanently appended to the strip ledger.
+\end{enumerate}
+\end{keybox}
+
+% =============================================================================
+\section{Limitations, Generality, and Conclusion}\label{sec:conclusion}
+% =============================================================================
+\paragraph{Honest Limitations and Open Frontiers.}
+Peel-to-PRNG is a falsifiable scientific instrument, not a magic compressor, and our Hex case study exposes three concrete boundaries transparently:
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+\item \textbf{Irreducible High-Rank Domain Complexity:} Strip~3B proves operationally that not every MP-flat neural block is a $0$-byte random feature reservoir. When a discrete combinatorial domain requires dense multi-linear tactical detectors ($r_{\mathrm{eff}}=67.2/80$, $W_g W_u^\top$ outliers, $+10.58\sigma$ quartic $Q_{abcd}$), Test~3 honestly refuses termination and forces either explicit higher-order analytical factorization (Strip~3C) or recognition of a genuine information-theoretic capacity floor below the teacher oracle (here, the $-273/-720$\,Elo gap vs.\ $258$\,MB \texttt{KataHex-b28}).
+\item \textbf{Retraining Cost of Test~3:} While Tests~1 and 2 run in seconds on CPU, Test~3 requires retraining the unstripped parameters from scratch (and running calibrated multi-engine Elo tournaments for game domains). Early-epoch pre-registered falsification gates (such as Strip~3B's epoch-8 DEV cutoff) keep this cost tractable by halting failing hypotheses $3.5\times$ faster than full training.
+\item \textbf{Scope Beyond Hex:} Nothing in \cref{alg:peel,alg:interpret} or \cref{thm:mp_paradox,thm:perm_dominance} is specific to hexagonal boards. Any discrete graph or lattice domain equipped with a symmetry group $G$ and supervised/teacher targets---including graph combinatorial optimization, chip global routing, protein contact maps, or discrete cellular automata---can instantiate a weight-shared looped spinor transformer and execute the identical L1--L5 spectroscopy and three-tier PRNG falsification cycle.
+\end{enumerate}
+
+\paragraph{Conclusion.}
+We introduced \textbf{Peel-to-PRNG}, a closed-loop four-agent algorithm that bridges the gap between deep representation learning on discrete non-physical domains and first-principles analytical PDE discovery. By pairing a weight-shared looped spinor transformer discovery substrate with an automated five-level residual-spectroscopy interpreter, a three-tier operational Gaussian PRNG-replacement falsification oracle, and an independent anti-ad-hoc physics auditor, our methodology resolves the single-matrix Marchenko--Pastur paradox both theoretically (\cref{thm:mp_paradox,thm:perm_dominance}) and empirically (causal row-permutation $+2.6495\,\Delta L$ at $100.00\%$ identical singular values). Demonstrated end-to-end on $11\times 11$ Hex, Peel-to-PRNG extracted exact conservative Chiral $\Sph$ Landau--Lifshitz--Gilbert dynamics, driven-dissipative Yukawa--cubic contraction, and an organically re-verified $-15.81\sigma / -16.07\sigma$ quartic Landau--Ginzburg stabilizer directly from discrete game data---while rigorously logging every negative PRNG falsification and opening-book bias catch with zero ad-hoc physics drift.
+
+\smallskip
+{\footnotesize
+\bibliographystyle{unsrtnat}
+\begin{thebibliography}{20}
+\bibitem{brunton2016}
+S.~L. Brunton, J.~L. Proctor, and J.~N. Kutz, ``Discovering governing equations from data by sparse identification of nonlinear dynamical systems,'' \emph{Proc.\ Natl.\ Acad.\ Sci.\ USA}, vol.~113, no.~15, pp.~3932--3937, 2016.
+\bibitem{long2018}
+Z.~Long, Y.~Lu, X.~Ma, and B.~Dong, ``PDE-Net: Learning PDEs from data,'' in \emph{Proc.\ 35th Int.\ Conf.\ Mach.\ Learn.\ (ICML)}, PMLR vol.~80, pp.~3214--3222, 2018.
+\bibitem{udrescu2020}
+S.-M. Udrescu and M.~Tegmark, ``AI Feynman: A physics-inspired method for symbolic regression,'' \emph{Sci.\ Adv.}, vol.~6, no.~16, eaay2631, 2020.
+\bibitem{cranmer2020}
+M.~Cranmer, A.~Sanchez-Gonzalez, P.~Battaglia, R.~Xu, K.~Cranmer, D.~Spergel, and S.~Ho, ``Discovering symbolic models from deep learning with inductive biases,'' in \emph{Adv.\ Neural Inf.\ Process.\ Syst.\ (NeurIPS)}, vol.~33, pp.~17429--17442, 2020.
+\bibitem{martin2021jmlr}
+C.~H. Martin and M.~W. Mahoney, ``Implicit self-regularization in deep neural networks: Evidence from random matrix theory and implications for learning,'' \emph{J.\ Mach.\ Learn.\ Res.}, vol.~22, no.~165, pp.~1--73, 2021.
+\bibitem{martin2021natcomm}
+C.~H. Martin, T.~Peng, and M.~W. Mahoney, ``Predicting trends in the quality of state-of-the-art neural networks without access to training or testing data,'' \emph{Nat.\ Commun.}, vol.~12, art.~4122, 2021.
+\bibitem{huang2006}
+G.-B. Huang, Q.-Y. Zhu, and C.-K. Siew, ``Extreme learning machine: Theory and applications,'' \emph{Neurocomputing}, vol.~70, no.~1--3, pp.~489--501, 2006.
+\bibitem{rahimi2007}
+A.~Rahimi and B.~Recht, ``Random features for large-scale kernel machines,'' in \emph{Adv.\ Neural Inf.\ Process.\ Syst.\ (NeurIPS)}, vol.~20, pp.~1177--1184, 2007.
+\bibitem{chen2025prr}
+D.~Chen, A.~D. Kent, D.~Sels, and F.~Morone, ``Solving combinatorial optimization problems through stochastic Landau--Lifshitz--Gilbert dynamical systems,'' \emph{Phys.\ Rev.\ Research}, vol.~7, 013129, 2025.
+\bibitem{dehghani2019}
+M.~Dehghani, S.~Gouws, O.~Vinyals, J.~Uszkoreit, and {\L}.~Kaiser, ``Universal Transformers,'' in \emph{Int.\ Conf.\ Learn.\ Represent.\ (ICLR)}, 2019.
+\bibitem{giannou2023}
+A.~Giannou, S.~Rajput, J.-Y. Sohn, K.~Lee, J.~D. Lee, and D.~Papailiopoulos, ``Looped transformers as programmable computers,'' in \emph{Proc.\ 40th Int.\ Conf.\ Mach.\ Learn.\ (ICML)}, PMLR vol.~202, pp.~11398--11442, 2023.
+\bibitem{marchenko1967}
+V.~A. Marchenko and L.~A. Pastur, ``Distribution of eigenvalues for some sets of random matrices,'' \emph{Math.\ USSR-Sb.}, vol.~1, no.~4, pp.~457--483, 1967.
+\bibitem{ginibre1965}
+J.~Ginibre, ``Statistical ensembles of complex, quaternion, and real matrices,'' \emph{J.\ Math.\ Phys.}, vol.~6, no.~3, pp.~440--449, 1965.
+\bibitem{delathauwer2000}
+L.~De~Lathauwer, B.~De~Moor, and J.~Vandewalle, ``A multilinear singular value decomposition,'' \emph{SIAM J.\ Matrix Anal.\ Appl.}, vol.~21, no.~4, pp.~1253--1278, 2000.
+\bibitem{shannon1953}
+C.~E. Shannon, ``Computers and automata,'' \emph{Proc.\ IRE}, vol.~41, no.~10, pp.~1234--1241, 1953.
+\bibitem{pssw2009}
+Y.~Peres, O.~Schramm, S.~Sheffield, and D.~B. Wilson, ``Tug-of-war and the infinity Laplacian,'' \emph{J.\ Amer.\ Math.\ Soc.}, vol.~22, no.~1, pp.~167--210, 2009.
+\bibitem{smirnov2001}
+S.~Smirnov, ``Critical percolation in the plane: conformal invariance, Cardy's formula, scaling limits,'' \emph{C.\ R.\ Acad.\ Sci.\ Paris}, vol.~333, pp.~239--244, 2001.
+\bibitem{landau1935}
+L.~D. Landau and E.~M. Lifshitz, ``On the theory of the dispersion of magnetic permeability in ferromagnetic bodies,'' \emph{Phys.\ Z.\ Sowjetunion}, vol.~8, pp.~153--169, 1935.
+\bibitem{gilbert2004}
+T.~L. Gilbert, ``A phenomenological theory of damping in ferromagnetic materials,'' \emph{IEEE Trans.\ Magn.}, vol.~40, no.~6, pp.~3443--3449, 2004.
+\bibitem{dzyaloshinsky1958}
+I.~Dzyaloshinsky, ``A thermodynamic theory of `weak' ferromagnetism of antiferromagnetics,'' \emph{J.\ Phys.\ Chem.\ Solids}, vol.~4, no.~4, pp.~241--255, 1958.
+\bibitem{moriya1960}
+T.~Moriya, ``Anisotropic superexchange interaction and weak ferromagnetism,'' \emph{Phys.\ Rev.}, vol.~120, no.~1, pp.~91--98, 1960.
+\bibitem{aranson2002}
+I.~S. Aranson and L.~Kramer, ``The world of the complex Ginzburg--Landau equation,'' \emph{Rev.\ Mod.\ Phys.}, vol.~74, no.~1, pp.~99--143, 2002.
+\end{thebibliography}}
+
+\end{document}

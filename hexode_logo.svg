@@ -1,0 +1,724 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="HexODE Mascot Logo — Cheering Hex Maniac Miniature on Hex Board">
+  <defs>
+    <!-- Gothic-Cute Midnight-Violet & Moonlit-Lavender Gradients -->
+    <radialGradient id="crestBg" cx="50%" cy="38%" r="64%">
+      <stop offset="0%" stop-color="#58349c"/>
+      <stop offset="32%" stop-color="#2c1957"/>
+      <stop offset="68%" stop-color="#150c2e"/>
+      <stop offset="100%" stop-color="#0b061a"/>
+    </radialGradient>
+
+    <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4fb" stop-opacity="0.96"/>
+      <stop offset="32%" stop-color="#d2beff" stop-opacity="0.65"/>
+      <stop offset="65%" stop-color="#7c3aed" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#4c1d95" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="crestRim" x1="12%" y1="4%" x2="88%" y2="96%">
+      <stop offset="0%" stop-color="#f7ecff"/>
+      <stop offset="28%" stop-color="#c096f5"/>
+      <stop offset="64%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#3c157a"/>
+    </linearGradient>
+
+    <linearGradient id="crestOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#35235e"/>
+      <stop offset="50%" stop-color="#1a1033"/>
+      <stop offset="100%" stop-color="#0c061a"/>
+    </linearGradient>
+
+    <!-- 3/4 Miniature Hex Board Gradients -->
+    <linearGradient id="slabLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3f2d6e"/>
+      <stop offset="100%" stop-color="#190f33"/>
+    </linearGradient>
+    <linearGradient id="slabRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#281a4d"/>
+      <stop offset="100%" stop-color="#0f0820"/>
+    </linearGradient>
+    <linearGradient id="railDarkTL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3c2a69"/>
+      <stop offset="52%" stop-color="#21163f"/>
+      <stop offset="100%" stop-color="#110a24"/>
+    </linearGradient>
+    <linearGradient id="railDarkBR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e2054"/>
+      <stop offset="100%" stop-color="#100921"/>
+    </linearGradient>
+    <linearGradient id="railLightTR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#faf6ff"/>
+      <stop offset="55%" stop-color="#dcd0f5"/>
+      <stop offset="100%" stop-color="#a894d4"/>
+    </linearGradient>
+    <linearGradient id="railLightBL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f3ecff"/>
+      <stop offset="55%" stop-color="#cebfeb"/>
+      <stop offset="100%" stop-color="#9681c4"/>
+    </linearGradient>
+    <linearGradient id="hexTileGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#3e3069"/>
+      <stop offset="100%" stop-color="#23193f"/>
+    </linearGradient>
+    <radialGradient id="centerTileGlow" cx="50%" cy="50%" r="58%">
+      <stop offset="0%" stop-color="#f3e8ff"/>
+      <stop offset="45%" stop-color="#9333ea"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </radialGradient>
+
+    <!-- Glossy Obsidian-Black & Moonstone-White Hex Stones -->
+    <radialGradient id="stoneBlack" cx="33%" cy="27%" r="72%">
+      <stop offset="0%" stop-color="#7c6bb3"/>
+      <stop offset="28%" stop-color="#271c47"/>
+      <stop offset="72%" stop-color="#100a20"/>
+      <stop offset="100%" stop-color="#06030f"/>
+    </radialGradient>
+    <radialGradient id="stoneWhite" cx="32%" cy="24%" r="74%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#f6f0ff"/>
+      <stop offset="82%" stop-color="#cbbce8"/>
+      <stop offset="100%" stop-color="#927fbf"/>
+    </radialGradient>
+
+    <!-- Sculpted Hex Miniature Plinth -->
+    <linearGradient id="plinthRim" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#f5ecff"/>
+      <stop offset="40%" stop-color="#b794f6"/>
+      <stop offset="100%" stop-color="#6d28d9"/>
+    </linearGradient>
+    <radialGradient id="plinthTop" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="58%" stop-color="#3a2078"/>
+      <stop offset="100%" stop-color="#1e1142"/>
+    </radialGradient>
+
+    <!-- TRUE HEXIE PALETTE (Dusty Periwinkle-Indigo Hair, Mauve-Plum Headband & Dress, Warm Rosy-Porcelain Skin!) -->
+    <linearGradient id="hairMain" x1="22%" y1="4%" x2="78%" y2="96%">
+      <stop offset="0%" stop-color="#686a9e"/>
+      <stop offset="35%" stop-color="#494a78"/>
+      <stop offset="75%" stop-color="#2f3052"/>
+      <stop offset="100%" stop-color="#1e1f38"/>
+    </linearGradient>
+    <linearGradient id="hairBack" x1="30%" y1="0%" x2="70%" y2="100%">
+      <stop offset="0%" stop-color="#4d4e7d"/>
+      <stop offset="55%" stop-color="#303154"/>
+      <stop offset="100%" stop-color="#1b1b33"/>
+    </linearGradient>
+    <linearGradient id="hairShine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a5a9e0" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#e3e6ff" stop-opacity="0.60"/>
+      <stop offset="100%" stop-color="#a5a9e0" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="headbandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d48ab5"/>
+      <stop offset="48%" stop-color="#a35e87"/>
+      <stop offset="100%" stop-color="#6e3c5b"/>
+    </linearGradient>
+
+    <linearGradient id="dressMain" x1="24%" y1="4%" x2="76%" y2="96%">
+      <stop offset="0%" stop-color="#785e74"/>
+      <stop offset="44%" stop-color="#594456"/>
+      <stop offset="84%" stop-color="#3d2d3c"/>
+      <stop offset="100%" stop-color="#2b1f2b"/>
+    </linearGradient>
+    <linearGradient id="dressSleeve" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#7b6177"/>
+      <stop offset="58%" stop-color="#554153"/>
+      <stop offset="100%" stop-color="#362735"/>
+    </linearGradient>
+    <linearGradient id="dressRuffle" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#32283c"/>
+      <stop offset="100%" stop-color="#1a1424"/>
+    </linearGradient>
+
+    <linearGradient id="skinGrad" x1="25%" y1="8%" x2="75%" y2="95%">
+      <stop offset="0%" stop-color="#fffafe"/>
+      <stop offset="62%" stop-color="#f9edf4"/>
+      <stop offset="100%" stop-color="#e3cbd9"/>
+    </linearGradient>
+    <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ed93b4" stop-opacity="0.58"/>
+      <stop offset="65%" stop-color="#e084a6" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#e084a6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shoeGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#595782"/>
+      <stop offset="55%" stop-color="#373657"/>
+      <stop offset="100%" stop-color="#1f1e36"/>
+    </linearGradient>
+    <linearGradient id="mouthGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9e3958"/>
+      <stop offset="44%" stop-color="#de6c8a"/>
+      <stop offset="100%" stop-color="#f7a4bc"/>
+    </linearGradient>
+    <radialGradient id="hexieIris" cx="48%" cy="46%" r="56%">
+      <stop offset="0%" stop-color="#e0e6fa"/>
+      <stop offset="58%" stop-color="#b7c0e0"/>
+      <stop offset="100%" stop-color="#8c96bd"/>
+    </radialGradient>
+
+    <linearGradient id="wispGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#c084fc" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#f5f0ff" stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="crestShadow" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#05020d" flood-opacity="0.62"/>
+    </filter>
+    <filter id="figShadow" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <feDropShadow dx="0" dy="5" stdDeviation="5.0" flood-color="#070316" flood-opacity="0.56"/>
+    </filter>
+    <filter id="softBlur" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <feGaussianBlur stdDeviation="4.0"/>
+    </filter>
+    <filter id="glowSm" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
+
+    <clipPath id="crestInnerClip">
+      <path d="M 244.74,50.50 Q 256.00,44.00 267.26,50.50 L 428.34,143.50 Q 439.60,150.00 439.60,163.00 L 439.60,349.00 Q 439.60,362.00 428.34,368.50 L 267.26,461.50 Q 256.00,468.00 244.74,461.50 L 83.66,368.50 Q 72.40,362.00 72.40,349.00 L 72.40,163.00 Q 72.40,150.00 83.66,143.50 Z"/>
+    </clipPath>
+    <clipPath id="eyeClipL">
+      <ellipse cx="236.5" cy="181.0" rx="11.4" ry="13.2"/>
+    </clipPath>
+    <clipPath id="eyeClipR">
+      <ellipse cx="272.0" cy="178.0" rx="12.2" ry="14.2"/>
+    </clipPath>
+  </defs>
+
+  <!-- 1. Outer Gothic-Arcane Hexagonal Crest Medallion -->
+  <g filter="url(#crestShadow)">
+    <path d="M 239.55,29.50 Q 256.00,20.00 272.45,29.50 L 443.93,128.50 Q 460.38,138.00 460.38,157.00 L 460.38,355.00 Q 460.38,374.00 443.93,383.50 L 272.45,482.50 Q 256.00,492.00 239.55,482.50 L 68.07,383.50 Q 51.62,374.00 51.62,355.00 L 51.62,157.00 Q 51.62,138.00 68.07,128.50 Z" fill="url(#crestOuter)" stroke="#090514" stroke-width="3.2"/>
+    <path d="M 242.14,41.00 Q 256.00,33.00 269.86,41.00 L 435.27,136.50 Q 449.12,144.50 449.12,160.50 L 449.12,351.50 Q 449.12,367.50 435.27,375.50 L 269.86,471.00 Q 256.00,479.00 242.14,471.00 L 76.73,375.50 Q 62.88,367.50 62.88,351.50 L 62.88,160.50 Q 62.88,144.50 76.73,136.50 Z" fill="url(#crestRim)" stroke="#170d30" stroke-width="1.6"/>
+    <polygon points="256.00,34.20 258.60,38.20 256.00,42.20 253.40,38.20" fill="#f3e8ff" stroke="#3b1578" stroke-width="1.1" opacity="0.88"/>
+    <polygon points="448.08,145.10 445.92,149.35 441.16,149.10 443.32,144.85" fill="#f3e8ff" stroke="#3b1578" stroke-width="1.1" opacity="0.88"/>
+    <polygon points="448.08,366.90 443.32,367.15 441.16,362.90 445.92,362.65" fill="#f3e8ff" stroke="#3b1578" stroke-width="1.1" opacity="0.88"/>
+    <polygon points="256.00,477.80 253.40,473.80 256.00,469.80 258.60,473.80" fill="#f3e8ff" stroke="#3b1578" stroke-width="1.1" opacity="0.88"/>
+    <polygon points="63.92,366.90 66.08,362.65 70.84,362.90 68.68,367.15" fill="#f3e8ff" stroke="#3b1578" stroke-width="1.1" opacity="0.88"/>
+    <polygon points="63.92,145.10 68.68,144.85 70.84,149.10 66.08,149.35" fill="#f3e8ff" stroke="#3b1578" stroke-width="1.1" opacity="0.88"/>
+    <path d="M 244.74,50.50 Q 256.00,44.00 267.26,50.50 L 428.34,143.50 Q 439.60,150.00 439.60,163.00 L 439.60,349.00 Q 439.60,362.00 428.34,368.50 L 267.26,461.50 Q 256.00,468.00 244.74,461.50 L 83.66,368.50 Q 72.40,362.00 72.40,349.00 L 72.40,163.00 Q 72.40,150.00 83.66,143.50 Z" fill="url(#crestBg)"/>
+  </g>
+
+  <!-- 2. Interior Midnight-Violet Arcane Backdrop, Corner Cobwebs & Moonlit Halo -->
+  <g clip-path="url(#crestInnerClip)">
+    <g fill="none" stroke="#8b5cf6" stroke-width="1.0" opacity="0.18">
+      <circle cx="256" cy="202" r="144"/>
+      <circle cx="256" cy="202" r="176" stroke-dasharray="5 7"/>
+    </g>
+
+    <g fill="none" stroke="#a78bfa" stroke-width="1.2" opacity="0.24" stroke-linecap="round">
+      <line x1="256.0" y1="44.0" x2="218.4" y2="93.3"/>
+      <line x1="256.0" y1="44.0" x2="256.0" y2="106.0"/>
+      <line x1="256.0" y1="44.0" x2="293.6" y2="93.3"/>
+      <path d="M 238.7,54.0 Q 243.6,54.9 243.9,59.9"/>
+      <path d="M 243.9,59.9 Q 250.9,59.1 256.0,64.0"/>
+      <path d="M 256.0,64.0 Q 261.1,59.1 268.1,59.9"/>
+      <path d="M 268.1,59.9 Q 268.4,54.9 273.3,54.0"/>
+      <path d="M 223.1,63.0 Q 232.5,64.7 233.0,74.2"/>
+      <path d="M 233.0,74.2 Q 246.3,72.7 256.0,82.0"/>
+      <path d="M 256.0,82.0 Q 265.7,72.7 279.0,74.2"/>
+      <path d="M 279.0,74.2 Q 279.5,64.7 288.9,63.0"/>
+      <path d="M 208.4,71.5 Q 222.0,73.9 222.7,87.7"/>
+      <path d="M 222.7,87.7 Q 242.0,85.5 256.0,99.0"/>
+      <path d="M 256.0,99.0 Q 270.0,85.5 289.3,87.7"/>
+      <path d="M 289.3,87.7 Q 290.0,73.9 303.6,71.5"/>
+      <line x1="439.6" y1="150.0" x2="378.1" y2="142.1"/>
+      <line x1="439.6" y1="150.0" x2="385.9" y2="181.0"/>
+      <line x1="439.6" y1="150.0" x2="415.7" y2="207.2"/>
+      <path d="M 422.3,140.0 Q 424.0,144.7 419.8,147.5"/>
+      <path d="M 419.8,147.5 Q 424.0,153.1 422.3,160.0"/>
+      <path d="M 422.3,160.0 Q 429.1,161.9 431.9,168.5"/>
+      <path d="M 431.9,168.5 Q 436.4,166.1 439.6,170.0"/>
+      <path d="M 406.7,131.0 Q 409.9,140.0 401.9,145.2"/>
+      <path d="M 401.9,145.2 Q 409.9,155.9 406.7,169.0"/>
+      <path d="M 406.7,169.0 Q 419.6,172.7 424.9,185.1"/>
+      <path d="M 424.9,185.1 Q 433.4,180.7 439.6,188.0"/>
+      <path d="M 392.0,122.5 Q 396.7,135.5 385.0,143.0"/>
+      <path d="M 385.0,143.0 Q 396.7,158.6 392.0,177.5"/>
+      <path d="M 392.0,177.5 Q 410.7,182.9 418.4,200.7"/>
+      <path d="M 418.4,200.7 Q 430.7,194.4 439.6,205.0"/>
+      <line x1="439.6" y1="362.0" x2="415.7" y2="304.8"/>
+      <line x1="439.6" y1="362.0" x2="385.9" y2="331.0"/>
+      <line x1="439.6" y1="362.0" x2="378.1" y2="369.9"/>
+      <path d="M 439.6,342.0 Q 436.4,345.9 431.9,343.5"/>
+      <path d="M 431.9,343.5 Q 429.1,350.1 422.3,352.0"/>
+      <path d="M 422.3,352.0 Q 424.0,358.9 419.8,364.5"/>
+      <path d="M 419.8,364.5 Q 424.0,367.3 422.3,372.0"/>
+      <path d="M 439.6,324.0 Q 433.4,331.3 424.9,326.9"/>
+      <path d="M 424.9,326.9 Q 419.6,339.3 406.7,343.0"/>
+      <path d="M 406.7,343.0 Q 409.9,356.1 401.9,366.8"/>
+      <path d="M 401.9,366.8 Q 409.9,372.0 406.7,381.0"/>
+      <path d="M 439.6,307.0 Q 430.7,317.6 418.4,311.3"/>
+      <path d="M 418.4,311.3 Q 410.7,329.1 392.0,334.5"/>
+      <path d="M 392.0,334.5 Q 396.7,353.4 385.0,369.0"/>
+      <path d="M 385.0,369.0 Q 396.7,376.5 392.0,389.5"/>
+      <line x1="256.0" y1="468.0" x2="293.6" y2="418.7"/>
+      <line x1="256.0" y1="468.0" x2="256.0" y2="406.0"/>
+      <line x1="256.0" y1="468.0" x2="218.4" y2="418.7"/>
+      <path d="M 273.3,458.0 Q 268.4,457.1 268.1,452.1"/>
+      <path d="M 268.1,452.1 Q 261.1,452.9 256.0,448.0"/>
+      <path d="M 256.0,448.0 Q 250.9,452.9 243.9,452.1"/>
+      <path d="M 243.9,452.1 Q 243.6,457.1 238.7,458.0"/>
+      <path d="M 288.9,449.0 Q 279.5,447.3 279.0,437.8"/>
+      <path d="M 279.0,437.8 Q 265.7,439.3 256.0,430.0"/>
+      <path d="M 256.0,430.0 Q 246.3,439.3 233.0,437.8"/>
+      <path d="M 233.0,437.8 Q 232.5,447.3 223.1,449.0"/>
+      <path d="M 303.6,440.5 Q 290.0,438.1 289.3,424.3"/>
+      <path d="M 289.3,424.3 Q 270.0,426.5 256.0,413.0"/>
+      <path d="M 256.0,413.0 Q 242.0,426.5 222.7,424.3"/>
+      <path d="M 222.7,424.3 Q 222.0,438.1 208.4,440.5"/>
+      <line x1="72.4" y1="362.0" x2="133.9" y2="369.9"/>
+      <line x1="72.4" y1="362.0" x2="126.1" y2="331.0"/>
+      <line x1="72.4" y1="362.0" x2="96.3" y2="304.8"/>
+      <path d="M 89.7,372.0 Q 88.0,367.3 92.2,364.5"/>
+      <path d="M 92.2,364.5 Q 88.0,358.9 89.7,352.0"/>
+      <path d="M 89.7,352.0 Q 82.9,350.1 80.1,343.5"/>
+      <path d="M 80.1,343.5 Q 75.6,345.9 72.4,342.0"/>
+      <path d="M 105.3,381.0 Q 102.1,372.0 110.1,366.8"/>
+      <path d="M 110.1,366.8 Q 102.1,356.1 105.3,343.0"/>
+      <path d="M 105.3,343.0 Q 92.4,339.3 87.1,326.9"/>
+      <path d="M 87.1,326.9 Q 78.6,331.3 72.4,324.0"/>
+      <path d="M 120.0,389.5 Q 115.3,376.5 127.0,369.0"/>
+      <path d="M 127.0,369.0 Q 115.3,353.4 120.0,334.5"/>
+      <path d="M 120.0,334.5 Q 101.3,329.1 93.6,311.3"/>
+      <path d="M 93.6,311.3 Q 81.3,317.6 72.4,307.0"/>
+      <line x1="72.4" y1="150.0" x2="96.3" y2="207.2"/>
+      <line x1="72.4" y1="150.0" x2="126.1" y2="181.0"/>
+      <line x1="72.4" y1="150.0" x2="133.9" y2="142.1"/>
+      <path d="M 72.4,170.0 Q 75.6,166.1 80.1,168.5"/>
+      <path d="M 80.1,168.5 Q 82.9,161.9 89.7,160.0"/>
+      <path d="M 89.7,160.0 Q 88.0,153.1 92.2,147.5"/>
+      <path d="M 92.2,147.5 Q 88.0,144.7 89.7,140.0"/>
+      <path d="M 72.4,188.0 Q 78.6,180.7 87.1,185.1"/>
+      <path d="M 87.1,185.1 Q 92.4,172.7 105.3,169.0"/>
+      <path d="M 105.3,169.0 Q 102.1,155.9 110.1,145.2"/>
+      <path d="M 110.1,145.2 Q 102.1,140.0 105.3,131.0"/>
+      <path d="M 72.4,205.0 Q 81.3,194.4 93.6,200.7"/>
+      <path d="M 93.6,200.7 Q 101.3,182.9 120.0,177.5"/>
+      <path d="M 120.0,177.5 Q 115.3,158.6 127.0,143.0"/>
+      <path d="M 127.0,143.0 Q 115.3,135.5 120.0,122.5"/>
+    </g>
+
+    <circle cx="256" cy="182" r="158" fill="url(#moonHalo)"/>
+    <circle cx="256" cy="176" r="96" fill="#f7edff" opacity="0.16"/>
+    <circle cx="256" cy="176" r="96" fill="none" stroke="#e9d5ff" stroke-width="1.4" opacity="0.36"/>
+
+    <g fill="none" stroke="#d8b4fe" stroke-linecap="round" opacity="0.40">
+      <path d="M 150,214 C 142,142 198,82 268,88 C 334,94 374,152 358,218" stroke-width="2.0" stroke-dasharray="18 10"/>
+      <path d="M 168,246 C 138,190 162,114 230,92" stroke-width="1.5"/>
+      <path d="M 344,246 C 372,190 348,116 284,92" stroke-width="1.5"/>
+    </g>
+
+    <!-- 3. 3/4 Perspective Miniature Hex Game Board -->
+    <g id="hexBoard">
+      <polygon points="99.48,387.35 256.00,340.72 412.52,387.35 256.00,445.96" fill="#05020e" opacity="0.72" filter="url(#softBlur)"/>
+    <polygon points="100.50,365.00 256.00,420.61 256.00,435.74 100.50,378.50" fill="url(#slabLeft)" stroke="#0e081f" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="256.00,420.61 411.50,365.00 411.50,378.50 256.00,435.74" fill="url(#slabRight)" stroke="#0e081f" stroke-width="1.6" stroke-linejoin="round"/>
+    <polyline points="100.50,369.00 256.00,425.09 411.50,369.00" fill="none" stroke="#c4b5fd" stroke-width="1.25" stroke-opacity="0.62" stroke-linejoin="round"/>
+    <polygon points="100.50,365.00 256.00,321.39 411.50,365.00 256.00,420.61" fill="#160f2b" stroke="#2c1f52" stroke-width="1.4" stroke-linejoin="round"/>
+    <polygon points="100.50,365.00 256.00,321.39 256.00,326.83 123.99,364.50" fill="url(#railDarkTL)" stroke="#0e081f" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="256.00,420.61 411.50,365.00 388.01,364.50 256.00,410.78" fill="url(#railDarkBR)" stroke="#0e081f" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="256.00,321.39 411.50,365.00 388.01,364.50 256.00,326.83" fill="url(#railLightTR)" stroke="#4c3d75" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="100.50,365.00 256.00,420.61 256.00,410.78 123.99,364.50" fill="url(#railLightBL)" stroke="#4c3d75" stroke-width="1.2" stroke-linejoin="round"/>
+    <line x1="100.5" y1="365.0" x2="256.0" y2="420.6" stroke="#ffffff" stroke-width="1.3" opacity="0.72"/>
+    <line x1="256.0" y1="321.4" x2="411.5" y2="365.0" stroke="#ffffff" stroke-width="1.3" opacity="0.68"/>
+    <line x1="100.5" y1="365.0" x2="256.0" y2="321.4" stroke="#b794f6" stroke-width="1.2" opacity="0.65"/>
+    <line x1="256.0" y1="420.6" x2="411.5" y2="365.0" stroke="#9f7aea" stroke-width="1.2" opacity="0.62"/>
+    <polygon points="123.99,364.50 256.00,326.83 388.01,364.50 256.00,410.78" fill="#120c24" stroke="#7c5ce0" stroke-width="1.0" stroke-opacity="0.52"/>
+    <polygon points="272.78,330.88 264.58,338.12 247.42,338.12 239.22,330.88 247.80,324.00 264.20,324.00" fill="#281e47" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="270.64,330.52 263.47,336.81 248.53,336.81 241.36,330.52 248.83,324.51 263.17,324.51" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="245.76,338.60 236.74,346.22 219.16,346.22 211.38,338.60 220.79,331.33 237.59,331.33" fill="#2d224f" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="243.57,338.22 235.68,344.85 220.39,344.85 213.57,338.22 221.76,331.88 236.46,331.88" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="300.62,338.60 292.84,346.22 275.26,346.22 266.24,338.60 274.41,331.33 291.21,331.33" fill="#332759" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="298.43,338.22 291.61,344.85 276.32,344.85 268.43,338.22 275.54,331.88 290.24,331.88" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="217.43,346.72 207.59,354.73 189.60,354.73 182.23,346.72 192.45,339.07 209.67,339.07" fill="#332759" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="215.18,346.34 206.57,353.30 190.93,353.30 184.47,346.34 193.37,339.66 208.43,339.66" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="273.60,346.72 264.99,354.73 247.01,354.73 238.40,346.72 247.39,339.07 264.61,339.07" fill="#281e47" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="271.35,346.34 263.82,353.30 248.18,353.30 240.65,346.34 248.47,339.66 263.53,339.66" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="329.77,346.72 322.40,354.73 304.41,354.73 294.57,346.72 302.33,339.07 319.55,339.07" fill="#2d224f" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="327.53,346.34 321.07,353.30 305.43,353.30 296.82,346.34 303.57,339.66 318.63,339.66" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="187.78,355.26 177.12,363.65 158.72,363.65 151.76,355.26 162.81,347.22 180.43,347.22" fill="#281e47" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="185.48,354.87 176.16,362.16 160.15,362.16 154.06,354.87 163.68,347.84 179.09,347.84" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="245.27,355.26 235.84,363.65 217.44,363.65 209.24,355.26 219.06,347.22 236.69,347.22" fill="#2d224f" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="242.97,354.87 234.72,362.16 218.71,362.16 211.54,354.87 220.09,347.84 235.50,347.84" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="302.76,355.26 294.56,363.65 276.16,363.65 266.73,355.26 275.31,347.22 292.94,347.22" fill="#332759" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="300.46,354.87 293.29,362.16 277.28,362.16 269.03,354.87 276.50,347.84 291.91,347.84" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="360.24,355.26 353.28,363.65 334.88,363.65 324.22,355.26 331.57,347.22 349.19,347.22" fill="#281e47" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="357.94,354.87 351.85,362.16 335.84,362.16 326.52,354.87 332.91,347.84 348.32,347.84" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="156.82,364.20 145.34,372.98 126.53,372.98 119.98,364.20 131.85,355.78 149.89,355.78" fill="#2d224f" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="154.47,363.80 144.43,371.43 128.06,371.43 122.33,363.80 132.66,356.44 148.44,356.44" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="215.62,364.20 205.37,372.98 186.56,372.98 178.78,364.20 189.42,355.78 207.45,355.78" fill="#332759" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="213.27,363.80 204.31,371.43 187.94,371.43 181.13,363.80 190.39,356.44 206.17,356.44" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="274.42,364.20 265.41,372.98 246.59,372.98 237.58,364.20 246.98,355.78 265.02,355.78" fill="#6d3be0" stroke="#f3e8ff" stroke-width="1.4" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="272.07,363.80 264.18,371.43 247.82,371.43 239.93,363.80 248.11,356.44 263.89,356.44" fill="url(#centerTileGlow)" opacity="0.88"/>
+    <polygon points="333.22,364.20 325.44,372.98 306.63,372.98 296.38,364.20 304.55,355.78 322.58,355.78" fill="#2d224f" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="330.87,363.80 324.06,371.43 307.69,371.43 298.73,363.80 305.83,356.44 321.61,356.44" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="392.02,364.20 385.47,372.98 366.66,372.98 355.18,364.20 362.11,355.78 380.15,355.78" fill="#332759" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="389.67,363.80 383.94,371.43 367.57,371.43 357.53,363.80 363.56,356.44 379.34,356.44" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="184.67,373.55 173.59,382.72 154.37,382.72 146.99,373.55 158.46,364.75 176.91,364.75" fill="#281e47" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="182.26,373.14 172.58,381.11 155.85,381.11 149.40,373.14 159.38,365.45 175.51,365.45" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="244.78,373.55 234.94,382.72 215.71,382.72 207.11,373.55 217.34,364.75 235.78,364.75" fill="#2d224f" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="242.37,373.14 233.77,381.11 217.04,381.11 209.51,373.14 218.41,365.45 234.55,365.45" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="304.89,373.55 296.29,382.72 277.06,382.72 267.22,373.55 276.22,364.75 294.66,364.75" fill="#332759" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="302.49,373.14 294.96,381.11 278.23,381.11 269.63,373.14 277.45,365.45 293.59,365.45" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="365.01,373.55 357.63,382.72 338.41,382.72 327.33,373.55 335.09,364.75 353.54,364.75" fill="#281e47" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="362.60,373.14 356.15,381.11 339.42,381.11 329.74,373.14 336.49,365.45 352.62,365.45" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="213.82,383.32 203.16,392.87 183.52,392.87 175.33,383.32 186.38,374.13 205.24,374.13" fill="#332759" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="211.36,382.90 202.04,391.20 184.95,391.20 177.78,382.90 187.40,374.87 203.90,374.87" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="275.25,383.32 265.82,392.87 246.18,392.87 236.75,383.32 246.57,374.13 265.43,374.13" fill="#281e47" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="272.79,382.90 264.54,391.20 247.46,391.20 239.21,382.90 247.75,374.87 264.25,374.87" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="336.67,383.32 328.48,392.87 308.84,392.87 298.18,383.32 306.76,374.13 325.62,374.13" fill="#2d224f" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="334.22,382.90 327.05,391.20 309.96,391.20 300.64,382.90 308.10,374.87 324.60,374.87" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="244.29,393.49 234.04,403.42 213.99,403.42 204.97,393.49 215.61,383.91 234.88,383.91" fill="#2d224f" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="241.78,393.06 232.81,401.70 215.37,401.70 207.48,393.06 216.74,384.70 233.60,384.70" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="307.03,393.49 298.01,403.42 277.96,403.42 267.71,393.49 277.12,383.91 296.39,383.91" fill="#332759" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="304.52,393.06 296.63,401.70 279.19,401.70 270.22,393.06 278.40,384.70 295.26,384.70" fill="url(#hexTileGrad)" opacity="0.88"/>
+    <polygon points="276.07,404.07 266.23,414.39 245.77,414.39 235.93,404.07 246.16,394.11 265.84,394.11" fill="#281e47" stroke="#8b6cf0" stroke-width="0.95" stroke-opacity="0.78" stroke-linejoin="round"/>
+    <polygon points="273.51,403.63 264.90,412.61 247.10,412.61 238.49,403.63 247.39,394.93 264.61,394.93" fill="url(#hexTileGrad)" opacity="0.88"/>
+      <g id="backStones">
+        <ellipse cx="169.8" cy="356.2" rx="13.1" ry="8.0" fill="#060310" opacity="0.68"/>
+      <ellipse cx="169.8" cy="353.1" rx="12.3" ry="9.2" fill="url(#stoneWhite)" stroke="#4c3d75" stroke-width="1.35"/>
+      <path d="M 161.1,356.7 Q 169.8,361.0 178.4,356.7" fill="none" stroke="#9f8ad4" stroke-width="1.2" stroke-linecap="round" opacity="0.58"/>
+      <ellipse cx="166.3" cy="349.9" rx="4.2" ry="2.2" transform="rotate(-18 166.3 349.9)" fill="#ffffff" opacity="0.96"/>
+      <ellipse cx="165.8" cy="374.6" rx="13.7" ry="8.3" fill="#060310" opacity="0.68"/>
+      <ellipse cx="165.8" cy="371.3" rx="12.9" ry="9.7" fill="url(#stoneBlack)" stroke="#080512" stroke-width="1.35"/>
+      <path d="M 156.8,375.1 Q 165.8,379.7 174.8,375.1" fill="none" stroke="#a78bfa" stroke-width="1.15" stroke-linecap="round" opacity="0.64"/>
+      <ellipse cx="162.2" cy="367.9" rx="4.1" ry="2.3" transform="rotate(-18 162.2 367.9)" fill="#ede9fe" opacity="0.72"/>
+      <ellipse cx="312.2" cy="347.7" rx="12.8" ry="7.8" fill="#060310" opacity="0.68"/>
+      <ellipse cx="312.2" cy="344.6" rx="12.0" ry="9.0" fill="url(#stoneBlack)" stroke="#080512" stroke-width="1.35"/>
+      <path d="M 303.7,348.2 Q 312.2,352.5 320.6,348.2" fill="none" stroke="#a78bfa" stroke-width="1.15" stroke-linecap="round" opacity="0.64"/>
+      <ellipse cx="308.8" cy="341.4" rx="3.9" ry="2.1" transform="rotate(-18 308.8 341.4)" fill="#ede9fe" opacity="0.72"/>
+      <ellipse cx="314.8" cy="365.2" rx="13.4" ry="8.2" fill="#060310" opacity="0.68"/>
+      <ellipse cx="314.8" cy="362.0" rx="12.6" ry="9.4" fill="url(#stoneWhite)" stroke="#4c3d75" stroke-width="1.35"/>
+      <path d="M 306.0,365.7 Q 314.8,370.0 323.6,365.7" fill="none" stroke="#9f8ad4" stroke-width="1.2" stroke-linecap="round" opacity="0.58"/>
+      <ellipse cx="311.3" cy="358.7" rx="4.3" ry="2.2" transform="rotate(-18 311.3 358.7)" fill="#ffffff" opacity="0.96"/>
+      </g>
+    </g>
+
+    <!-- 4. Sculpted Beveled Hexagonal Miniature Base / Plinth -->
+    <g id="miniPlinth">
+      <ellipse cx="256.0" cy="363.2" rx="46" ry="24.5" fill="none" stroke="#c084fc" stroke-width="2.8" opacity="0.58" filter="url(#glowSm)"/>
+    <ellipse cx="256.0" cy="363.2" rx="51.5" ry="27.5" fill="none" stroke="#f3e8ff" stroke-width="1.2" stroke-dasharray="14 9" opacity="0.62"/>
+    <polygon points="289.48,365.99 273.37,382.28 238.63,382.28 222.52,365.99 239.89,350.89 272.11,350.89" fill="#070312" opacity="0.78" filter="url(#softBlur)"/>
+    <polygon points="283.82,352.00 270.35,365.01 271.82,378.35 286.58,363.60" fill="#2a1b54" stroke="#100822" stroke-width="1.4" stroke-linejoin="round"/>
+    <polygon points="270.35,365.01 241.65,365.01 240.18,378.35 271.82,378.35" fill="#3e2a78" stroke="#100822" stroke-width="1.4" stroke-linejoin="round"/>
+    <polygon points="241.65,365.01 228.18,352.00 225.42,363.60 240.18,378.35" fill="#543b9c" stroke="#100822" stroke-width="1.4" stroke-linejoin="round"/>
+    <polygon points="283.82,352.00 270.35,365.01 241.65,365.01 228.18,352.00 242.53,339.81 269.47,339.81" fill="url(#plinthRim)" stroke="#140b29" stroke-width="1.45" stroke-linejoin="round"/>
+    <polygon points="279.85,351.50 268.25,362.59 243.75,362.59 232.15,351.50 244.40,341.02 267.60,341.02" fill="url(#plinthTop)" stroke="#e9d5ff" stroke-width="1.2" stroke-opacity="0.88" stroke-linejoin="round"/>
+    <ellipse cx="256.0" cy="351.3" rx="20.5" ry="10.2" fill="none" stroke="#f3e8ff" stroke-width="1.1" stroke-dasharray="5 3.5" opacity="0.78"/>
+    <polygon points="283.82,352.00 270.35,365.01 241.65,365.01 228.18,352.00 242.53,339.81 269.47,339.81" fill="none" stroke="#e9d5ff" stroke-width="1.5" opacity="0.58" filter="url(#glowSm)"/>
+    </g>
+
+    <!-- 5. Front & Side Glossy Hex Stones -->
+    <g id="frontStones">
+      <ellipse cx="194.6" cy="384.4" rx="14.0" ry="8.5" fill="#060310" opacity="0.68"/>
+      <ellipse cx="194.6" cy="381.0" rx="13.2" ry="9.9" fill="url(#stoneBlack)" stroke="#080512" stroke-width="1.35"/>
+      <path d="M 185.4,384.9 Q 194.6,389.6 203.8,384.9" fill="none" stroke="#a78bfa" stroke-width="1.15" stroke-linecap="round" opacity="0.64"/>
+      <ellipse cx="190.9" cy="377.5" rx="4.2" ry="2.3" transform="rotate(-18 190.9 377.5)" fill="#ede9fe" opacity="0.72"/>
+      <ellipse cx="224.6" cy="394.6" rx="14.3" ry="8.7" fill="#060310" opacity="0.68"/>
+      <ellipse cx="224.6" cy="391.1" rx="13.4" ry="10.1" fill="url(#stoneWhite)" stroke="#4c3d75" stroke-width="1.35"/>
+      <path d="M 215.2,395.1 Q 224.6,399.7 234.0,395.1" fill="none" stroke="#9f8ad4" stroke-width="1.2" stroke-linecap="round" opacity="0.58"/>
+      <ellipse cx="220.9" cy="387.6" rx="4.6" ry="2.4" transform="rotate(-18 220.9 387.6)" fill="#ffffff" opacity="0.96"/>
+      <ellipse cx="287.4" cy="394.6" rx="14.3" ry="8.7" fill="#060310" opacity="0.68"/>
+      <ellipse cx="287.4" cy="391.1" rx="13.4" ry="10.1" fill="url(#stoneBlack)" stroke="#080512" stroke-width="1.35"/>
+      <path d="M 278.0,395.1 Q 287.4,399.9 296.8,395.1" fill="none" stroke="#a78bfa" stroke-width="1.15" stroke-linecap="round" opacity="0.64"/>
+      <ellipse cx="283.6" cy="387.6" rx="4.3" ry="2.4" transform="rotate(-18 283.6 387.6)" fill="#ede9fe" opacity="0.72"/>
+      <ellipse cx="317.4" cy="384.4" rx="14.0" ry="8.5" fill="#060310" opacity="0.68"/>
+      <ellipse cx="317.4" cy="381.0" rx="13.2" ry="9.9" fill="url(#stoneWhite)" stroke="#4c3d75" stroke-width="1.35"/>
+      <path d="M 308.2,384.9 Q 317.4,389.4 326.6,384.9" fill="none" stroke="#9f8ad4" stroke-width="1.2" stroke-linecap="round" opacity="0.58"/>
+      <ellipse cx="313.7" cy="377.5" rx="4.5" ry="2.3" transform="rotate(-18 313.7 377.5)" fill="#ffffff" opacity="0.96"/>
+    </g>
+
+    <g fill="none" stroke-linecap="round">
+      <path d="M 154,288 C 130,254 134,208 160,178" stroke="url(#wispGrad)" stroke-width="3.2" opacity="0.72" filter="url(#glowSm)"/>
+      <path d="M 358,284 C 382,244 378,196 352,164" stroke="url(#wispGrad)" stroke-width="3.2" opacity="0.72" filter="url(#glowSm)"/>
+    </g>
+
+    <!-- 6. Cute Chibi Miniature Figurine: TRUE HEXIE Cheering You On! -->
+    <g id="hexManiacFigurine" filter="url(#figShadow)">
+
+      <!-- 6A. Grounded Shoe Contact Shadows solidly on Hex Plinth -->
+      <ellipse cx="235" cy="354.5" rx="12.2" ry="4.3" fill="#070314" opacity="0.78"/>
+      <ellipse cx="277" cy="354.5" rx="12.2" ry="4.3" fill="#070314" opacity="0.78"/>
+
+      <!-- 6B. Lush Curling Billowing Dusty-Periwinkle Back Hair (Swirled Hexie Tendril Ends!) -->
+      <path d="
+        M 210,132
+        C 182,145 170,174 180,196
+        C 164,201 151,194 148,181
+        C 146,204 166,217 185,215
+        C 164,230 156,249 167,264
+        C 153,272 141,269 138,257
+        C 143,279 168,288 186,279
+        C 181,295 186,307 197,313
+        C 213,309 224,300 233,291
+        L 292,294
+        C 304,306 322,311 337,304
+        C 328,293 331,282 345,274
+        C 360,271 370,259 370,244
+        C 358,253 348,250 343,241
+        C 360,228 363,205 346,193
+        C 357,183 360,169 354,158
+        C 344,169 334,170 325,164
+        C 332,144 318,125 295,117
+        Z"
+        fill="url(#hairBack)" stroke="#120e21" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Curled hair tendril folds & soft periwinkle-lavender rim lights -->
+      <path d="M 186,218 C 176,237 180,255 194,268" fill="none" stroke="#181832" stroke-width="2.5" stroke-linecap="round" opacity="0.72"/>
+      <path d="M 334,194 C 345,214 341,235 326,251" fill="none" stroke="#181832" stroke-width="2.5" stroke-linecap="round" opacity="0.72"/>
+      <path d="M 185,148 C 174,165 174,182 181,193" fill="none" stroke="#d4d8ff" stroke-width="2.3" stroke-linecap="round" opacity="0.62"/>
+      <path d="M 338,180 C 352,194 355,215 344,234" fill="none" stroke="#d4d8ff" stroke-width="2.1" stroke-linecap="round" opacity="0.54"/>
+
+      <!-- 6C. Legs (Pale Tights) & Mary Jane Strap Shoes solidly on Hex Plinth -->
+      <path d="M 237,310 L 250,313 L 242,344 L 229,341 Z" fill="url(#skinGrad)" stroke="#120e21" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M 236,310 L 250,313 L 247,324 L 233,321 Z" fill="#cfb9cb" opacity="0.76"/>
+      <path d="M 229,338 L 243,341 L 245,352 C 245,355 240,356 232,356 L 222,355 C 218,354 218,350 222,346 Z"
+        fill="url(#shoeGrad)" stroke="#120e21" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M 228,342 C 231,346 237,347 241,344" fill="none" stroke="#fff6fb" stroke-width="3.0" stroke-linecap="round"/>
+      <line x1="228" y1="343" x2="242" y2="345" stroke="#120e21" stroke-width="2.4" stroke-linecap="round"/>
+
+      <path d="M 262,313 L 275,310 L 283,341 L 270,344 Z" fill="url(#skinGrad)" stroke="#120e21" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M 262,313 L 275,310 L 279,321 L 265,324 Z" fill="#cfb9cb" opacity="0.76"/>
+      <path d="M 269,341 L 283,338 L 290,346 C 294,350 294,354 290,355 L 280,356 C 272,356 267,355 267,352 Z"
+        fill="url(#shoeGrad)" stroke="#120e21" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M 271,344 C 275,347 281,346 284,342" fill="none" stroke="#fff6fb" stroke-width="3.0" stroke-linecap="round"/>
+      <line x1="270" y1="345" x2="284" y2="343" stroke="#120e21" stroke-width="2.4" stroke-linecap="round"/>
+
+      <!-- 6D. Right Arm (Viewer's Left) — Expressive Delicate Hexie Hand with Mauve Nails! -->
+      <path d="
+        M 200,260
+        C 194,254 187,254 183,258
+        C 181,260 184,263 188,263
+        C 180,264 174,267 176,270
+        C 178,273 185,271 188,271
+        C 183,274 182,278 186,279
+        C 190,280 194,276 196,274
+        C 197,277 201,277 205,274
+        L 209,268 Z"
+        fill="url(#skinGrad)" stroke="#120e21" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="182.5" cy="258" r="1.6" fill="#9c547d"/>
+      <circle cx="176.2" cy="269.5" r="1.6" fill="#9c547d"/>
+      <circle cx="185.5" cy="278.2" r="1.5" fill="#9c547d"/>
+      <path d="
+        M 241,225
+        C 223,231 205,243 198,258
+        C 196,265 200,272 207,274
+        C 220,273 234,264 244,252
+        Z"
+        fill="url(#dressSleeve)" stroke="#120e21" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 199,258 Q 204,264 207,273" fill="none" stroke="#1e1522" stroke-width="2.3" stroke-linecap="round"/>
+
+      <!-- 6E. Raised Left Arm (Viewer's Right) — ANGLED CLEANLY OUT & UP, 100% CLEAR OF HER RIGHT BANG! -->
+      <!-- Expressive Spooky-Cute Curled Cheering Hand with Pointed Mauve-Plum Nails! -->
+      <path d="
+        M 314,136
+        C 312,126 316,115 324,109
+        C 330,104 338,104 343,107
+        C 349,110 355,117 356,125
+        C 356,128 352,130 350,127
+        C 349,123 346,120 342,119
+        C 346,123 348,129 347,133
+        C 346,136 342,136 340,133
+        C 339,129 336,126 333,126
+        C 335,131 336,136 334,139
+        L 317,142 Z"
+        fill="url(#skinGrad)" stroke="#120e21" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 324,117 C 330,114 338,116 343,122" fill="none" stroke="#967e96" stroke-width="1.7" stroke-linecap="round"/>
+      <!-- Sleek pointed mauve-plum painted fingernails! -->
+      <path d="M 354,124 L 357.5,129.5" stroke="#a35782" stroke-width="2.7" stroke-linecap="round"/>
+      <path d="M 346,132 L 348.5,136.5" stroke="#a35782" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M 334,135 L 335.5,138.5" stroke="#a35782" stroke-width="2.2" stroke-linecap="round"/>
+
+      <!-- Puffy Smoky-Plum Raised Sleeve sweeping cleanly out-and-up to her wrist! -->
+      <path d="
+        M 272,228
+        C 285,198 298,166 309,141
+        C 312,136 320,134 327,137
+        C 333,135 339,138 339,145
+        C 336,178 318,216 291,247
+        Z"
+        fill="url(#dressSleeve)" stroke="#120e21" stroke-width="3.6" stroke-linejoin="round"/>
+      <path d="M 334,148 C 330,174 316,204 296,232" fill="none" stroke="#bd9ab7" stroke-width="1.7" stroke-linecap="round" opacity="0.48"/>
+      <!-- Scalloped ruffled wrist cuff -->
+      <path d="M 309,141 Q 317,147 324,140 Q 332,147 339,144" fill="none" stroke="#1c1420" stroke-width="2.5" stroke-linecap="round"/>
+
+      <!-- 6F. Smoky-Plum Gothic Victorian Dress with Jet Pleated Bib, Cobweb Waist & Ruffled Hem -->
+      <path d="
+        M 189,312
+        Q 200,325 213,319
+        Q 226,331 240,324
+        Q 255,334 270,326
+        Q 285,333 299,323
+        Q 311,328 319,314
+        L 311,303 L 198,303 Z"
+        fill="url(#dressRuffle)" stroke="#120e21" stroke-width="3.5" stroke-linejoin="round"/>
+
+      <path d="
+        M 237,223
+        C 235,236 236,249 239,258
+        C 217,276 197,293 186,311
+        C 214,321 290,322 320,312
+        C 310,291 295,272 278,255
+        C 282,244 282,232 277,222
+        Z"
+        fill="url(#dressMain)" stroke="#120e21" stroke-width="3.8" stroke-linejoin="round"/>
+
+      <path d="M 226,291 L 213,309" stroke="#241824" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+      <path d="M 256,293 L 256,313" stroke="#241824" stroke-width="2.2" stroke-linecap="round" opacity="0.62"/>
+      <path d="M 285,290 L 298,308" stroke="#241824" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+      <path d="M 192,306 C 204,290 220,275 236,262" fill="none" stroke="#bd9db9" stroke-width="1.6" stroke-linecap="round" opacity="0.38"/>
+
+      <!-- Crisp Cobweb Waist Lace Pattern -->
+      <g fill="none" stroke="#1e1422" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.90">
+        <line x1="246" y1="249" x2="219" y2="286"/>
+        <line x1="254" y1="250" x2="241" y2="290"/>
+        <line x1="262" y1="250" x2="267" y2="290"/>
+        <line x1="270" y1="249" x2="292" y2="284"/>
+        <path d="M 239,258 Q 244,255 250,259 Q 258,255 267,259 Q 273,255 278,257"/>
+        <path d="M 229,271 Q 238,266 246,272 Q 257,267 266,272 Q 276,266 285,270"/>
+        <path d="M 217,286 Q 230,277 241,290 Q 254,280 267,290 Q 280,278 294,284"/>
+      </g>
+
+      <!-- Jet-Charcoal Pleated Gothic Bib / Collar -->
+      <path d="
+        M 244,214
+        C 242,229 246,244 258,247
+        C 269,244 273,229 270,214
+        Z"
+        fill="#1e1a26" stroke="#120e21" stroke-width="3.0" stroke-linejoin="round"/>
+      <path d="M 252,219 L 252,241 M 257.5,218 L 257.5,244 M 263,219 L 263,241"
+        stroke="#0e0b14" stroke-width="1.7" stroke-linecap="round" opacity="0.88"/>
+
+      <!-- 6G. PLAYFULLY TILTED TRUE-HEXIE HEAD (-8 deg) — MAUVE HEADBAND, BIG SPIRAL EYES, SWEEPING BANGS & CHEEKY GRIN! -->
+      <g transform="rotate(-8.0 256 178)">
+        <!-- Cute Rounded Chibi-Hexie Face Contour -->
+        <path d="
+          M 216,174
+          C 214,200 230,219 255,221
+          C 280,219 294,199 293,174
+          C 291,148 277,133 255,133
+          C 233,133 218,148 216,174 Z"
+          fill="url(#skinGrad)" stroke="#120e21" stroke-width="3.8" stroke-linejoin="round"/>
+
+        <!-- Signature Warm Lilac-Rose Diagonal Cast Shadow under sweeping bangs -->
+        <path d="M 218,162 C 234,174 266,181 291,163 C 291,147 276,135 255,135 C 234,135 219,147 218,162 Z"
+          fill="#dabfd2" opacity="0.62"/>
+        <path d="M 278,166 C 287,178 286,198 274,212 C 285,204 292,188 291,170 Z" fill="#dabfd2" opacity="0.46"/>
+
+        <!-- Soft Warm Cheering Cheek Blushes -->
+        <ellipse cx="227" cy="197" rx="9.0" ry="4.8" fill="url(#blushGrad)"/>
+        <ellipse cx="282" cy="194" rx="9.0" ry="4.8" fill="url(#blushGrad)"/>
+
+        <!-- LEFT EYE (Viewer's Left) — WIDE LUMINOUS TRUE HEXIE SPIRAL EYE! -->
+        <g id="eyeLeft">
+          <path d="M 226,194.5 Q 235,197.5 244,193.5" fill="none" stroke="#614e6b" stroke-width="1.4" stroke-linecap="round" opacity="0.74"/>
+          <path d="M 229,197.5 Q 236,199.5 242,196.8" fill="none" stroke="#614e6b" stroke-width="1.1" stroke-linecap="round" opacity="0.54"/>
+          <ellipse cx="236.5" cy="181.0" rx="11.4" ry="13.2" fill="#ffffff" stroke="#120e21" stroke-width="2.6"/>
+          <g clip-path="url(#eyeClipL)">
+            <ellipse cx="236.5" cy="181.0" rx="9.0" ry="11.0" fill="url(#hexieIris)" stroke="#141024" stroke-width="1.75"/>
+            <path d="M 236.78,181.37 L 236.77,181.54 L 236.73,181.71 L 236.64,181.88 L 236.50,182.02 L 236.33,182.13 L 236.13,182.18 L 235.91,182.18 L 235.68,182.11 L 235.45,181.96 L 235.24,181.74 L 235.06,181.45 L 234.92,181.09 L 234.84,180.68 L 234.82,180.24 L 234.88,179.78 L 235.02,179.32 L 235.23,178.89 L 235.52,178.51 L 235.88,178.19 L 236.30,177.97 L 236.77,177.85 L 237.26,177.85 L 237.76,177.98 L 238.24,178.25 L 238.69,178.64 L 239.09,179.16 L 239.41,179.79 L 239.63,180.50 L 239.75,181.29 L 239.74,182.11 L 239.61,182.93 L 239.34,183.73 L 238.95,184.47 L 238.44,185.11 L 237.83,185.63 L 237.14,186.00 L 236.38,186.19 L 235.59,186.19 L 234.80,185.99 L 234.04,185.58 L 233.33,184.99 L 232.72,184.21 L 232.22,183.28 L 231.86,182.21 L 231.67,181.06 L 231.65,179.86 L 231.82,178.65 L 232.17,177.48 L 232.70,176.40 L 233.39,175.45 L 234.23,174.68 L 235.18,174.12 L 236.22,173.80 L 237.31,173.74 L 238.40,173.95 L 239.46,174.43 L 240.45,175.18 L 241.32,176.17 L 242.03,177.38 L 242.56,178.76 L 242.88,180.27 L 242.97,181.86 L 242.82,183.46 L 242.42,185.02" fill="none" stroke="#141024" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Subtle dark shadow recess right along top under-lid -->
+            <path d="M 223,165 L 250,165 L 250,173 Q 236,168 223,175 Z" fill="#141024" opacity="0.88"/>
+            <circle cx="232.2" cy="175.8" r="2.0" fill="#ffffff" opacity="0.85"/>
+          </g>
+          <ellipse cx="236.5" cy="181.0" rx="11.4" ry="13.2" fill="none" stroke="#120e21" stroke-width="2.6"/>
+        </g>
+
+        <!-- RIGHT EYE (Viewer's Right) — SLIGHTLY LARGER EXPRESSIVE SPIRAL EYE! -->
+        <g id="eyeRight">
+          <path d="M 262,192.5 Q 272,196.0 282,191.5" fill="none" stroke="#614e6b" stroke-width="1.45" stroke-linecap="round" opacity="0.76"/>
+          <path d="M 265,195.8 Q 273,198.0 280,194.8" fill="none" stroke="#614e6b" stroke-width="1.15" stroke-linecap="round" opacity="0.54"/>
+          <ellipse cx="272.0" cy="178.0" rx="12.2" ry="14.2" fill="#ffffff" stroke="#120e21" stroke-width="2.7"/>
+          <g clip-path="url(#eyeClipR)">
+            <ellipse cx="272.0" cy="178.0" rx="9.5" ry="11.5" fill="url(#hexieIris)" stroke="#141024" stroke-width="1.8"/>
+            <path d="M 272.19,178.49 L 272.14,178.66 L 272.05,178.82 L 271.91,178.95 L 271.74,179.04 L 271.54,179.07 L 271.32,179.04 L 271.09,178.93 L 270.88,178.74 L 270.69,178.48 L 270.54,178.15 L 270.44,177.76 L 270.40,177.33 L 270.45,176.87 L 270.57,176.41 L 270.77,175.97 L 271.05,175.58 L 271.40,175.26 L 271.82,175.02 L 272.28,174.90 L 272.78,174.91 L 273.28,175.04 L 273.77,175.32 L 274.22,175.74 L 274.61,176.28 L 274.92,176.93 L 275.13,177.68 L 275.22,178.50 L 275.18,179.34 L 275.01,180.19 L 274.70,180.99 L 274.26,181.72 L 273.71,182.35 L 273.05,182.82 L 272.31,183.13 L 271.52,183.24 L 270.71,183.15 L 269.90,182.84 L 269.15,182.32 L 268.47,181.60 L 267.90,180.70 L 267.47,179.65 L 267.21,178.49 L 267.12,177.25 L 267.23,175.99 L 267.54,174.76 L 268.03,173.60 L 268.70,172.58 L 269.54,171.73 L 270.50,171.10 L 271.56,170.71 L 272.68,170.61 L 273.81,170.79 L 274.91,171.27 L 275.94,172.03 L 276.84,173.06 L 277.58,174.32 L 278.13,175.76 L 278.45,177.35 L 278.53,179.01 L 278.35,180.68 L 277.92,182.30 L 277.24,183.80 L 276.33,185.12 L 275.22,186.20" fill="none" stroke="#141024" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 258,161 L 286,161 L 286,170 Q 272,165 258,172 Z" fill="#141024" opacity="0.88"/>
+            <circle cx="267.5" cy="172.2" r="2.2" fill="#ffffff" opacity="0.85"/>
+          </g>
+          <ellipse cx="272.0" cy="178.0" rx="12.2" ry="14.2" fill="none" stroke="#120e21" stroke-width="2.7"/>
+        </g>
+
+        <!-- Delicate tiny anime nose dot -->
+        <path d="M 250.5,192.5 L 252.0,194.0" stroke="#6e5673" stroke-width="1.6" stroke-linecap="round" opacity="0.78"/>
+
+        <!-- ICONIC WIDE CHEEKY ASYMMETRIC HEXIE CHEERING GRIN -->
+        <path d="
+          M 240.5,204.2
+          Q 260,202.8 278.5,193.5
+          C 276.5,208.5 267.5,216.5 256.5,216.8
+          C 248.5,217.0 242.5,212.0 240.5,204.2 Z"
+          fill="url(#mouthGrad)" stroke="#120e21" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M 247.5,213.2 Q 259,207.8 269.5,210.2 Q 261,216.5 247.5,213.2 Z" fill="#f7a8be" opacity="0.86"/>
+        <path d="M 242.5,204.0 Q 258,202.0 275.5,194.8" fill="none" stroke="#120e21" stroke-width="1.4" stroke-linecap="round"/>
+
+        <!-- VISIBLE DUSTY MAUVE-PLUM HEADBAND arching boldly above the front hair crown (matching ref!) -->
+        <path d="
+          M 220,115
+          C 234,94 274,94 291,115
+          L 284,124
+          C 269,108 240,108 227,124
+          Z"
+          fill="url(#headbandGrad)" stroke="#120e21" stroke-width="3.6" stroke-linejoin="round"/>
+        <path d="M 227,112 C 242,99 269,99 284,112" fill="none" stroke="#f0b6d9" stroke-width="2.0" stroke-linecap="round" opacity="0.78"/>
+
+        <!-- ICONIC HEXIE DRAMATIC ASYMMETRIC BANGS + BIG CURVED SICKLE AHOGE + SLEEK FLARED SWOOP! -->
+        <!-- Lifted ~7px above eyes so BOTH spiral eyes shine wide & clear, and tucked right tip cleanly away from raised hand! -->
+        <path d="
+          M 213,189
+          C 201,193 191,188 187,180
+          C 196,174 202,163 204,148
+          C 206,131 214,119 226,113
+          C 209,113 197,103 203,83
+          C 208,93 217,101 232,105
+          C 246,104 261,107 274,113
+          C 289,120 301,130 309,138
+          C 314,134 316,127 314,120
+          C 323,128 322,144 310,154
+          C 301,161 289,163 277,160
+          C 269,158 262,153 257,147
+          C 256,158 258,167 262,172
+          C 249,176 235,171 226,161
+          C 220,168 215,179 213,189 Z"
+          fill="url(#hairMain)" stroke="#120e21" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/>
+
+        <!-- Sculpted bang depth ridges matching Hexie's layered foreground hair -->
+        <path d="M 244,120 C 244,138 249,157 259,170" fill="none" stroke="#1b1b33" stroke-width="2.1" stroke-linecap="round" opacity="0.60"/>
+        <path d="M 225,132 C 224,145 228,156 236,164" fill="none" stroke="#1b1b33" stroke-width="1.9" stroke-linecap="round" opacity="0.52"/>
+        <path d="M 264,117 C 279,127 294,140 308,144" fill="none" stroke="#1b1b33" stroke-width="1.9" stroke-linecap="round" opacity="0.50"/>
+
+        <!-- Silky Anime Hair Sheen & Ahoge Rim Highlight -->
+        <path d="M 224,130 Q 246,119 271,129 Q 288,136 303,142" fill="none" stroke="url(#hairShine)" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M 223,107 C 210,104 203,96 204,87" fill="none" stroke="#dce0ff" stroke-width="1.8" stroke-linecap="round" opacity="0.82"/>
+        <path d="M 313,148 C 318,140 319,132 316,124" fill="none" stroke="#dce0ff" stroke-width="1.7" stroke-linecap="round" opacity="0.72"/>
+      </g>
+    </g>
+
+    <!-- 7. Cheer Motion Accents, Floating Glowing Hex Gem & Ghostly Sparkles (100% clear inside crest!) -->
+    <g id="cheerMagic">
+      <g stroke="#f3e8ff" stroke-width="2.5" stroke-linecap="round" opacity="0.92">
+        <line x1="351" y1="112" x2="359" y2="107"/>
+        <line x1="361" y1="125" x2="372" y2="125"/>
+        <line x1="333" y1="101" x2="336" y2="92"/>
+      </g>
+
+      <polygon points="366.00,151.00 372.06,154.50 372.06,161.50 366.00,165.00 359.94,161.50 359.94,154.50" fill="#c084fc" fill-opacity="0.45" stroke="#f5ecff" stroke-width="1.6" filter="url(#glowSm)"/>
+      <polygon points="366.00,151.00 372.06,154.50 372.06,161.50 366.00,165.00 359.94,161.50 359.94,154.50" fill="#e9d5ff" fill-opacity="0.68" stroke="#ffffff" stroke-width="1.1"/>
+
+      <g fill="#f5f0ff">
+        <path d="M 160,136 Q 160,146 170,146 Q 160,146 160,156 Q 160,146 150,146 Q 160,146 160,136 Z"/>
+        <path d="M 374,186 Q 374,194 382,194 Q 374,194 374,202 Q 374,194 366,194 Q 374,194 374,186 Z"/>
+        <path d="M 144,244 Q 144,251 151,251 Q 144,251 144,258 Q 144,251 137,251 Q 144,251 144,244 Z" fill="#d8b4fe"/>
+        <path d="M 182,98 Q 182,104 188,104 Q 182,104 182,110 Q 182,104 176,104 Q 182,104 182,98 Z" fill="#e9d5ff"/>
+        <circle cx="174" cy="120" r="2.4" fill="#d8b4fe" opacity="0.86"/>
+        <circle cx="148" cy="210" r="2.2" fill="#c4b5fd" opacity="0.80"/>
+        <circle cx="362" cy="232" r="2.2" fill="#f3e8ff" opacity="0.82"/>
+        <circle cx="348" cy="296" r="2.3" fill="#c4b5fd" opacity="0.76"/>
+        <circle cx="164" cy="296" r="2.2" fill="#c4b5fd" opacity="0.76"/>
+      </g>
+    </g>
+  </g>
+
+  <path d="M 244.74,50.50 Q 256.00,44.00 267.26,50.50 L 428.34,143.50 Q 439.60,150.00 439.60,163.00 L 439.60,349.00 Q 439.60,362.00 428.34,368.50 L 267.26,461.50 Q 256.00,468.00 244.74,461.50 L 83.66,368.50 Q 72.40,362.00 72.40,349.00 L 72.40,163.00 Q 72.40,150.00 83.66,143.50 Z" fill="none" stroke="#e9d5ff" stroke-width="2.1" opacity="0.58"/>
+</svg>

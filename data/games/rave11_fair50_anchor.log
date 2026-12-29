@@ -1,0 +1,5 @@
+=== ZERO-BIAS FAIR50 (mean_bw=0.4995) RAVE11 ANCHOR (P-CORES 0,2,4,6,8,10, DUAL WIN-DETECTOR) ===
+  PDEC1_v4_200ms_VC1       vs RAVE11-16K (1700) [fair50] | 60/64 =  93.8% (B 31/32, W 29/32 | Blk 53.1%) | A 159.0ms (4527 NPS) R 71.7ms
+  PDEC1_v4_200ms_VC1       vs RAVE11-64K (1820) [fair50] | 62/64 =  96.9% (B 32/32, W 30/32 | Blk 53.1%) | A 162.5ms (4553 NPS) R 295.1ms
+  PDEC1_v4_200ms_VC0       vs RAVE11-64K (1820) [fair50] | 61/64 =  95.3% (B 31/32, W 30/32 | Blk 51.6%) | A 182.3ms (4919 NPS) R 284.5ms
+  ConvViT_200ms_VC0        vs RAVE11-64K (1820) [fair50] | 51/64 =  79.7% (B 27/32, W 24/32 | Blk 54.7%) | A 184.4ms (1492 NPS) R 296.6ms
