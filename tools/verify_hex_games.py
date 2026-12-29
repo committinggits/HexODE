@@ -23,9 +23,12 @@ BR_DC = (+1, +2, +1, -1, -2, -1)
 
 def parse_sq(tok: str) -> int:
     t = tok.strip().lower()
+    if len(t) < 2 or not ("a" <= t[0] <= "k") or not t[1:].isdigit():
+        raise ValueError(f"bad coord {tok!r}")
     c = ord(t[0]) - ord("a")
     r = int(t[1:]) - 1
-    assert 0 <= r < R and 0 <= c < C, f"bad coord {tok}"
+    if not (0 <= r < R and 0 <= c < C):
+        raise ValueError(f"bad coord {tok!r}")
     return r * C + c
 
 
@@ -131,8 +134,9 @@ def audit_csv(path: str) -> bool:
     with open(path, newline="") as fh:
         rows = list(csv.DictReader(fh))
     n = len(rows)
-    assert n > 0 and n % 2 == 0, f"expected even non-empty games, got {n}"
-    illegal = premature = winner_mm = ply_mm = pair_mm = vc_mm = 0
+    if n <= 0 or (n % 2) != 0:
+        raise ValueError(f"expected even non-empty games, got {n}")
+    illegal = premature = winner_mm = ply_mm = pair_mm = vc_mm = bad_term = 0
     n_conn = n_pass = n_resign = 0
     aw = ab = awb = a_w = aww = blk_w = 0
     ams = bms = amv = bmv = aev = awm = bev = 0.0
@@ -140,6 +144,8 @@ def audit_csv(path: str) -> bool:
     by_idx = {}
     for row in rows:
         gi = int(row["game"])
+        if gi in by_idx:
+            pair_mm += 1
         ob = parse_sq(row["open_b"])
         ow = parse_sq(row["open_w"])
         a_is_b = int(row["a_is_black"])
@@ -147,7 +153,8 @@ def audit_csv(path: str) -> bool:
         plies = int(row["plies"])
         term = row["term"].strip()
         mvs = [parse_sq(t) for t in row["moves"].strip().split()]
-        assert len(mvs) >= 2 and mvs[0] == ob and mvs[1] == ow
+        if len(mvs) < 2 or mvs[0] != ob or mvs[1] != ow:
+            raise ValueError(f"game {gi}: opening mismatch in {path}")
         board = [0] * N
         turn = 1
         win = 0
@@ -189,10 +196,17 @@ def audit_csv(path: str) -> bool:
             if exp_win_a != win_a:
                 winner_mm += 1
             blk_w += int(vc_w == 1)
-        else:
+        elif term == "resign":
             n_resign += 1
+            if win != 0:
+                premature += 1
             vc_w = 3 - turn
+            exp_win_a = int((vc_w == 1) == bool(a_is_b))
+            if exp_win_a != win_a:
+                winner_mm += 1
             blk_w += int(vc_w == 1)
+        else:
+            bad_term += 1
         aw += win_a
         if a_is_b:
             ab += 1
@@ -213,6 +227,9 @@ def audit_csv(path: str) -> bool:
 
     sw_a = sw_b = spl = 0
     for g in range(0, n, 2):
+        if g not in by_idx or (g + 1) not in by_idx:
+            pair_mm += 1
+            continue
         r0, r1 = by_idx[g], by_idx[g + 1]
         if (r0[0], r0[1]) != (r1[0], r1[1]) or r0[2] + r1[2] != 1:
             pair_mm += 1
@@ -226,7 +243,7 @@ def audit_csv(path: str) -> bool:
 
     p, lo, hi = wilson(aw, n)
     pm = mcnemar_exact(sw_a, sw_b)
-    ok = (illegal + premature + winner_mm + ply_mm + pair_mm + vc_mm) == 0
+    ok = (illegal + premature + winner_mm + ply_mm + pair_mm + vc_mm + bad_term) == 0
     b_nps_str = f" | B={bev / max(1e-9, bms / 1000.0):.0f} NPS" if has_bev else ""
     print(f"=== HEX GAME AUDIT: {path} (N={n}, conn={n_conn} pass_vc={n_pass} resign={n_resign}) ===")
     print(f"  Integrity: illegal={illegal} premature={premature} winner_mm={winner_mm} "

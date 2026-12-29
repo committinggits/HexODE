@@ -96,16 +96,17 @@ def invert_matrix(H):
 
 
 def fit_bt_mle(edges, anchors, free_beta: bool = False, max_iter: int = 100):
-    players = sorted({p for e in edges for p in (e[0], e[1]) if p not in anchors})
+    active_edges = [e for e in edges if (e[3] + e[5]) > 0]
+    players = sorted({p for e in active_edges for p in (e[0], e[1]) if p not in anchors})
     idx = {p: i for i, p in enumerate(players)}
     n_p = len(players)
     dim = n_p + (1 if free_beta else 0)
     theta = [2200.0] * n_p + ([0.0] if free_beta else [])
 
-    for _ in range(max_iter):
+    def eval_grad_hess():
         g = [0.0] * dim
         H = [[0.0] * dim for _ in range(dim)]
-        for a, b, wb, nb, ww, nw in edges:
+        for a, b, wb, nb, ww, nw in active_edges:
             ra = anchors[a] if a in anchors else theta[idx[a]]
             rb = anchors[b] if b in anchors else theta[idx[b]]
             beta = theta[n_p] if free_beta else 0.0
@@ -128,21 +129,36 @@ def fit_bt_mle(edges, anchors, free_beta: bool = False, max_iter: int = 100):
                     g[vi] += ci * grad_s
                     for vj, cj in vars_:
                         H[vi][vj] += ci * cj * hess_s
+        return g, H
 
-        max_g = max(abs(x) for x in g) if g else 0.0
-        if max_g < 1e-12:
-            break
-        if np is not None:
-            step = np.linalg.solve(np.array(H, dtype=np.float64), np.array(g, dtype=np.float64)).tolist()
-        else:
-            step = solve_linear_gauss(H, g)
-        # Backtracking damping for global convergence
-        step_norm = max(abs(x) for x in step)
-        scale = min(1.0, 400.0 / max(step_norm, 1e-12))
-        for i in range(dim):
-            theta[i] += scale * step[i]
+    converged = (dim == 0)
+    H = []
+    if dim > 0:
+        for _ in range(max_iter):
+            g, H = eval_grad_hess()
+            max_g = max(abs(x) for x in g)
+            if max_g < 1e-12:
+                converged = True
+                break
+            if np is not None:
+                try:
+                    step = np.linalg.solve(np.array(H, dtype=np.float64), np.array(g, dtype=np.float64)).tolist()
+                except np.linalg.LinAlgError as exc:
+                    raise RuntimeError("Singular Fisher information matrix (disconnected rating graph or complete separation)") from exc
+            else:
+                step = solve_linear_gauss(H, g)
+            step_norm = max(abs(x) for x in step)
+            scale = min(1.0, 400.0 / max(step_norm, 1e-12))
+            for i in range(dim):
+                theta[i] += scale * step[i]
+        if not converged:
+            g, H = eval_grad_hess()
+            if max(abs(x) for x in g) >= 1e-8:
+                raise RuntimeError(f"BT-MLE failed to converge after {max_iter} iterations (max|grad|={max(abs(x) for x in g):.3e}; check for undefeated/winless players)")
+        cov = invert_matrix(H)
+    else:
+        cov = []
 
-    cov = invert_matrix(H)
     ratings = dict(anchors)
     ses = {a: 0.0 for a in anchors}
     for i, p in enumerate(players):
@@ -155,7 +171,7 @@ def fit_bt_mle(edges, anchors, free_beta: bool = False, max_iter: int = 100):
     chi2 = 0.0
     max_z = 0.0
     edge_stats = []
-    for a, b, wb, nb, ww, nw in edges:
+    for a, b, wb, nb, ww, nw in active_edges:
         n_tot = nb + nw
         w_tot = wb + ww
         ra, rb = ratings[a], ratings[b]
@@ -168,7 +184,7 @@ def fit_bt_mle(edges, anchors, free_beta: bool = False, max_iter: int = 100):
         max_z = max(max_z, abs(z))
         edge_stats.append((a, b, w_tot, n_tot, exp_w, z))
 
-    df = max(1, len(edges) - dim)
+    df = max(1, len(active_edges) - dim)
     return ratings, ses, beta_val, beta_se, chi2, df, max_z, edge_stats
 
 

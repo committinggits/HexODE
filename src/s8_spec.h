@@ -1209,11 +1209,12 @@ inline bool IsStrip8SpinorFlowBin(const char* path) {
     f.read(magic, 8);
     f.read(reinterpret_cast<char*>(&ver), 4);
     f.read(reinterpret_cast<char*>(&ncfg), 4);
-    if (!f || std::memcmp(magic, "PDEC1\0\0\0", 8) != 0 || ver != 4 || ncfg < uint32_t(kS8HeaderNcfg)) {
+    if (!f || std::memcmp(magic, "PDEC1\0\0\0", 8) != 0 || ver != 4 ||
+        ncfg < uint32_t(kS8HeaderNcfg) || ncfg > 4096u) {
         return false;
     }
     std::vector<int32_t> iv(ncfg);
-    f.read(reinterpret_cast<char*>(iv.data()), size_t(ncfg) * 4);
+    f.read(reinterpret_cast<char*>(iv.data()), std::streamsize(size_t(ncfg) * 4));
     if (!f) return false;
     return (iv[0] == kS8Hs && iv[4] == kS8Deh && iv[5] == kS8Doh && iv[6] == kS8Me &&
             iv[7] == kS8Mo && iv[8] == kS8Moo && iv[13] == kS8Hp && iv[37] == P_COUNT &&
@@ -1234,8 +1235,8 @@ inline void LoadPdecS8RawParams(const char* path, std::vector<float>& params) {
     if (std::memcmp(magic, "PDEC1\0\0\0", 8) != 0) throw std::runtime_error("LoadPdecS8RawParams: bad magic");
     uint32_t ver = 0, ncfg = 0;
     rd(&ver, 4); rd(&ncfg, 4);
-    if (ver != 4 || ncfg < uint32_t(kS8HeaderNcfg)) {
-        throw std::runtime_error("LoadPdecS8RawParams: requires PDEC1 ver=4 ncfg>=60");
+    if (ver != 4 || ncfg < uint32_t(kS8HeaderNcfg) || ncfg > 4096u || size_t(ncfg) * 4 > buf.size() - off) {
+        throw std::runtime_error("LoadPdecS8RawParams: requires PDEC1 ver=4 valid ncfg>=60");
     }
     std::vector<int32_t> iv(ncfg);
     rd(iv.data(), size_t(ncfg) * 4);
@@ -1257,10 +1258,11 @@ inline void LoadPdecS8RawParams(const char* path, std::vector<float>& params) {
         const auto& sp = S8Param(static_cast<ParamId>(i));
         uint32_t kind = 0, rows = 0, cols = 0;
         rd(&kind, 4); rd(&rows, 4); rd(&cols, 4);
-        const int n = int(rows * cols);
-        if (n != sp.numel) {
+        const uint64_t n64 = uint64_t(rows) * uint64_t(cols);
+        if (n64 != uint64_t(sp.numel)) {
             throw std::runtime_error(std::string("LoadPdecS8RawParams: size mismatch on ") + sp.name);
         }
+        const int n = sp.numel;
         float* dst = params.data() + sp.offset;
         if (kind == 0) {
             rd(dst, size_t(n) * 4);
@@ -1269,6 +1271,9 @@ inline void LoadPdecS8RawParams(const char* path, std::vector<float>& params) {
             rd(h.data(), size_t(n) * 2);
             for (int j = 0; j < n; ++j) dst[j] = Fp16BitsToF32(h[static_cast<size_t>(j)]);
         } else if (kind == 1) {
+            if (rows == 0 || cols == 0) {
+                throw std::runtime_error(std::string("LoadPdecS8RawParams: zero shape on ") + sp.name);
+            }
             std::vector<uint16_t> sh(static_cast<size_t>(rows));
             std::vector<int8_t> q(static_cast<size_t>(n));
             rd(sh.data(), size_t(rows) * 2);
@@ -1279,6 +1284,9 @@ inline void LoadPdecS8RawParams(const char* path, std::vector<float>& params) {
             }
         } else if (kind == 3) {
             const int g = (nf4_g > 0) ? nf4_g : kS8Nf4Group;
+            if (g <= 0 || (n % g) != 0 || (n & 1) != 0) {
+                throw std::runtime_error(std::string("LoadPdecS8RawParams: bad NF4 shape/group on ") + sp.name);
+            }
             const int ng = n / g;
             std::vector<uint16_t> sh(static_cast<size_t>(ng));
             std::vector<uint8_t> pk(static_cast<size_t>(n / 2));

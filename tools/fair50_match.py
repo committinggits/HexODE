@@ -98,7 +98,17 @@ class GtpEngine:
             self.proc.terminate()
             self.proc.wait(timeout=3)
         except Exception:
-            self.proc.kill()
+            try:
+                self.proc.kill()
+                self.proc.wait(timeout=3)
+            except Exception:
+                pass
+        for pipe in (self.proc.stdin, self.proc.stdout):
+            if pipe is not None:
+                try:
+                    pipe.close()
+                except Exception:
+                    pass
 
 
 def build_hexode_cmd(binary: str, engine_spec: str, ms: float, extra: str, cpus: str):
@@ -133,11 +143,15 @@ def build_katahex_cmd(kh_bin: str, kh_model: str, kh_cfg: str, kh_ms: float, kh_
 def run_match(args):
     with open(args.book) as fh:
         opens = json.load(fh)
+    if args.games <= 0 or (args.games % 2) != 0 or args.games > 2 * len(opens):
+        raise ValueError(f"--games must be positive, even, and <= {2 * len(opens)}, got {args.games}")
     n_pairs = args.games // 2
-    if n_pairs <= 0 or n_pairs > len(opens):
-        raise ValueError(f"--games must be even and <= {2 * len(opens)}, got {args.games}")
     opens = opens[:n_pairs]
     n_games = 2 * n_pairs
+
+    csv_dir = os.path.dirname(os.path.abspath(args.csv))
+    if csv_dir:
+        os.makedirs(csv_dir, exist_ok=True)
 
     a_cmd = build_hexode_cmd(args.a_bin, args.a_engine, args.ms, args.a_extra, args.cpus)
     b_is_kh = bool(args.katahex_bin)
@@ -155,122 +169,137 @@ def run_match(args):
         b_cmd = build_hexode_cmd(args.b_bin, args.b_engine, b_ms, args.b_extra, args.cpus)
         b_name = "Engine-B"
 
-    ea = GtpEngine(a_cmd, "Engine-A")
-    eb = GtpEngine(b_cmd, b_name)
-    ea.send("boardsize 11")
-    eb.send("boardsize 11")
-
+    ea = eb = None
     t0_all = time.perf_counter()
     recs = []
-    for gi in range(n_games):
-        op = opens[gi // 2]
-        g1, g2 = op["open_b"], op["open_w"]
-        m1, m2 = V.parse_sq(g1), V.parse_sq(g2)
-        a_side = 1 if (gi % 2 == 0) else 2
-        ea.send("clear_board")
-        eb.send("clear_board")
-        board = [0] * V.N
-        board[m1] = 1
-        board[m2] = 2
-        ea.send(f"play b {g1}")
-        ea.send(f"play w {g2}")
-        eb.send(f"play b {g1}")
-        eb.send(f"play w {g2}")
-        moves = [g1, g2]
-        turn, ply, winner, term = 1, 2, 0, "connection"
-        ams = bms = 0.0
-        amv = bmv = aev = awm = bev = 0
-        while winner == 0 and ply < V.N:
-            col = "b" if turn == 1 else "w"
-            if turn == a_side:
-                t0 = time.perf_counter()
-                tok = ea.send(f"genmove {col}").lower()
-                ams += (time.perf_counter() - t0) * 1000.0
-                amv += 1
-                ev, wm = ea.try_stats()
-                aev += ev
-                awm += wm
-                if tok == "resign":
-                    winner = 3 - turn
-                    term = "resign"
-                    break
-                sq = V.parse_sq(tok)
-                assert board[sq] == 0, f"Engine-A illegal move {tok}"
-                board[sq] = turn
-                moves.append(tok)
-                eb.send(f"play {col} {tok}")
-            else:
-                t0 = time.perf_counter()
-                tok = eb.send(f"genmove {col}").lower()
-                bms += (time.perf_counter() - t0) * 1000.0
-                bmv += 1
-                if not b_is_kh:
-                    ev, _ = eb.try_stats()
-                    bev += ev
-                if tok in ("resign", "pass"):
-                    if tok == "pass":
-                        term = "pass_vc"
-                        if V.vc_win(board, 3 - turn):
-                            winner = 3 - turn
-                        elif V.vc_win(board, turn):
-                            winner = turn
+    try:
+        ea = GtpEngine(a_cmd, "Engine-A")
+        eb = GtpEngine(b_cmd, b_name)
+        ea.send("boardsize 11")
+        eb.send("boardsize 11")
+
+        for gi in range(n_games):
+            op = opens[gi // 2]
+            g1, g2 = op["open_b"], op["open_w"]
+            m1, m2 = V.parse_sq(g1), V.parse_sq(g2)
+            a_side = 1 if (gi % 2 == 0) else 2
+            ea.send("clear_board")
+            eb.send("clear_board")
+            board = [0] * V.N
+            board[m1] = 1
+            board[m2] = 2
+            ea.send(f"play b {g1}")
+            ea.send(f"play w {g2}")
+            eb.send(f"play b {g1}")
+            eb.send(f"play w {g2}")
+            moves = [g1, g2]
+            turn, ply, winner, term = 1, 2, 0, "connection"
+            ams = bms = 0.0
+            amv = bmv = aev = awm = bev = 0
+            while winner == 0 and ply < V.N:
+                col = "b" if turn == 1 else "w"
+                if turn == a_side:
+                    t0 = time.perf_counter()
+                    tok = ea.send(f"genmove {col}").lower()
+                    ams += (time.perf_counter() - t0) * 1000.0
+                    amv += 1
+                    ev, wm = ea.try_stats()
+                    aev += ev
+                    awm += wm
+                    if tok in ("resign", "pass"):
+                        if tok == "pass":
+                            term = "pass_vc"
+                            if V.vc_win(board, 3 - turn):
+                                winner = 3 - turn
+                            elif V.vc_win(board, turn):
+                                winner = turn
+                            else:
+                                winner = 3 - turn
                         else:
                             winner = 3 - turn
-                    else:
-                        term = "resign"
-                        winner = 3 - turn
-                    break
-                sq = V.parse_sq(tok)
-                assert board[sq] == 0, f"Engine-B illegal move {tok}"
-                board[sq] = turn
-                moves.append(tok)
-                ea.send(f"play {col} {tok}")
-            ply += 1
-            if V.bfs_win(board, turn):
-                winner = turn
-            turn = 3 - turn
+                            term = "resign"
+                        break
+                    sq = V.parse_sq(tok)
+                    if board[sq] != 0:
+                        raise RuntimeError(f"Engine-A illegal move {tok}")
+                    board[sq] = turn
+                    moves.append(tok)
+                    eb.send(f"play {col} {tok}")
+                else:
+                    t0 = time.perf_counter()
+                    tok = eb.send(f"genmove {col}").lower()
+                    bms += (time.perf_counter() - t0) * 1000.0
+                    bmv += 1
+                    if not b_is_kh:
+                        ev, _ = eb.try_stats()
+                        bev += ev
+                    if tok in ("resign", "pass"):
+                        if tok == "pass":
+                            term = "pass_vc"
+                            if V.vc_win(board, 3 - turn):
+                                winner = 3 - turn
+                            elif V.vc_win(board, turn):
+                                winner = turn
+                            else:
+                                winner = 3 - turn
+                        else:
+                            term = "resign"
+                            winner = 3 - turn
+                        break
+                    sq = V.parse_sq(tok)
+                    if board[sq] != 0:
+                        raise RuntimeError(f"Engine-B illegal move {tok}")
+                    board[sq] = turn
+                    moves.append(tok)
+                    ea.send(f"play {col} {tok}")
+                ply += 1
+                if V.bfs_win(board, turn):
+                    winner = turn
+                turn = 3 - turn
 
-        win_a = int(winner == a_side)
-        rec = {
-            "game": gi,
-            "open_b": g1,
-            "open_w": g2,
-            "a_is_black": int(a_side == 1),
-            "winner_is_a": win_a,
-            "plies": ply,
-            "term": term,
-            "a_ms": ams,
-            "b_ms": bms,
-            "a_mv": amv,
-            "b_mv": bmv,
-            "a_evals": aev,
-            "a_warm": awm,
-        }
-        if not b_is_kh:
-            rec["b_evals"] = bev
-        rec["moves"] = " ".join(moves)
-        recs.append(rec)
+            win_a = int(winner == a_side)
+            rec = {
+                "game": gi,
+                "open_b": g1,
+                "open_w": g2,
+                "a_is_black": int(a_side == 1),
+                "winner_is_a": win_a,
+                "plies": ply,
+                "term": term,
+                "a_ms": ams,
+                "b_ms": bms,
+                "a_mv": amv,
+                "b_mv": bmv,
+                "a_evals": aev,
+                "a_warm": awm,
+            }
+            if not b_is_kh:
+                rec["b_evals"] = bev
+            rec["moves"] = " ".join(moves)
+            recs.append(rec)
 
-        if (gi + 1) % 8 == 0 or (gi + 1) == n_games:
-            done = gi + 1
-            aw_so = sum(r["winner_is_a"] for r in recs)
-            ab_so = sum(r["winner_is_a"] for r in recs if r["a_is_black"])
-            awh_so = sum(r["winner_is_a"] for r in recs if not r["a_is_black"])
-            t_ams = sum(r["a_ms"] for r in recs) / max(1, sum(r["a_mv"] for r in recs))
-            t_bms = sum(r["b_ms"] for r in recs) / max(1, sum(r["b_mv"] for r in recs))
-            t_anps = sum(r["a_evals"] for r in recs) / max(1e-6, sum(r["a_ms"] for r in recs) / 1000.0)
-            print(
-                f"  [{done:2d}/{n_games}] A={aw_so:2d}/{done:2d} ({100.0 * aw_so / done:5.1f}%, "
-                f"B={ab_so}/{done // 2} W={awh_so}/{done // 2}) | clk A={t_ams:.1f}ms B={t_bms:.1f}ms | "
-                f"A_NPS={t_anps:,.0f} | wall={time.perf_counter() - t0_all:.1f}s",
-                flush=True,
-            )
-
-    ea.close()
-    eb.close()
+            if (gi + 1) % 8 == 0 or (gi + 1) == n_games:
+                done = gi + 1
+                aw_so = sum(r["winner_is_a"] for r in recs)
+                ab_so = sum(r["winner_is_a"] for r in recs if r["a_is_black"])
+                awh_so = sum(r["winner_is_a"] for r in recs if not r["a_is_black"])
+                t_ams = sum(r["a_ms"] for r in recs) / max(1, sum(r["a_mv"] for r in recs))
+                t_bms = sum(r["b_ms"] for r in recs) / max(1, sum(r["b_mv"] for r in recs))
+                t_anps = sum(r["a_evals"] for r in recs) / max(1e-6, sum(r["a_ms"] for r in recs) / 1000.0)
+                print(
+                    f"  [{done:2d}/{n_games}] A={aw_so:2d}/{done:2d} ({100.0 * aw_so / done:5.1f}%, "
+                    f"B={ab_so}/{done // 2} W={awh_so}/{done // 2}) | clk A={t_ams:.1f}ms B={t_bms:.1f}ms | "
+                    f"A_NPS={t_anps:,.0f} | wall={time.perf_counter() - t0_all:.1f}s",
+                    flush=True,
+                )
+    finally:
+        if ea is not None:
+            ea.close()
+        if eb is not None:
+            eb.close()
 
     with open(args.csv, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(recs[0].keys()))
+        w = csv.DictWriter(fh, fieldnames=list(recs[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(recs)
 

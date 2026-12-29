@@ -114,12 +114,18 @@ inline BoardKeyC2S MakeC2SigmaKey(const uint8_t ct[kN]) {
 using C2SKeySet = std::unordered_set<BoardKeyC2S, BoardKeyC2SHash>;
 
 inline int ParseGtpSquare(const std::string& tok) {
-  if (tok.size() < 2) return -1;
+  if (tok.size() < 2 || tok.size() > 3) return -1;
   char ch = tok[0];
   if (ch >= 'A' && ch <= 'Z') ch = char(ch - 'A' + 'a');
   if (ch < 'a' || ch > 'k') return -1;
+  int row_num = 0;
+  for (size_t i = 1; i < tok.size(); ++i) {
+    const unsigned char d = static_cast<unsigned char>(tok[i]);
+    if (d < '0' || d > '9') return -1;
+    row_num = row_num * 10 + int(d - '0');
+  }
   const int c = ch - 'a';
-  const int r = std::atoi(tok.c_str() + 1) - 1;
+  const int r = row_num - 1;
   if (r < 0 || r >= kS) return -1;
   return r * kS + c;
 }
@@ -155,26 +161,28 @@ struct Fair50BanSet {
     std::ifstream f(path);
     if (!f) return false;
     std::string txt((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-    size_t pos = 0;
-    auto find_str_val = [&](const std::string& key, size_t start, size_t& next_pos) -> std::string {
-      const size_t k = txt.find(key, start);
+    auto find_str_in_obj = [](const std::string& obj, const std::string& key) -> std::string {
+      const size_t k = obj.find(key);
       if (k == std::string::npos) return "";
-      const size_t col = txt.find(':', k + key.size());
+      const size_t col = obj.find(':', k + key.size());
       if (col == std::string::npos) return "";
-      const size_t q1 = txt.find('"', col + 1);
+      const size_t q1 = obj.find('"', col + 1);
       if (q1 == std::string::npos) return "";
-      const size_t q2 = txt.find('"', q1 + 1);
+      const size_t q2 = obj.find('"', q1 + 1);
       if (q2 == std::string::npos) return "";
-      next_pos = q2 + 1;
-      return txt.substr(q1 + 1, q2 - q1 - 1);
+      return obj.substr(q1 + 1, q2 - q1 - 1);
     };
-    while (true) {
-      size_t p1 = 0, p2 = 0;
-      const std::string sb = find_str_val("\"open_b\"", pos, p1);
-      if (sb.empty()) break;
-      const std::string sw = find_str_val("\"open_w\"", p1, p2);
-      if (sw.empty()) break;
-      pos = p2;
+    size_t pos = 0;
+    while (pos < txt.size()) {
+      const size_t ob = txt.find('{', pos);
+      if (ob == std::string::npos) break;
+      const size_t cb = txt.find('}', ob + 1);
+      if (cb == std::string::npos) break;
+      pos = cb + 1;
+      const std::string obj = txt.substr(ob, cb - ob + 1);
+      const std::string sb = find_str_in_obj(obj, "\"open_b\"");
+      const std::string sw = find_str_in_obj(obj, "\"open_w\"");
+      if (sb.empty() || sw.empty()) continue;
       const int m1 = ParseGtpSquare(sb);
       const int m2 = ParseGtpSquare(sw);
       if (m1 >= 0 && m2 >= 0 && m1 != m2) {
@@ -330,19 +338,25 @@ inline void WriteS6Dataset(const std::string& path,
 
     // Normalize policy over legal empty squares strictly
     double psum = 0.0;
-    int first_emp = 0;
-    bool found_emp = false;
+    int first_emp = -1;
     for (int sq = 0; sq < kN; ++sq) {
       if (r.ct[sq] == 2u) {
-        if (!found_emp) { first_emp = sq; found_emp = true; }
-        const float p = std::max(0.0f, r.pol[sq]);
+        if (first_emp < 0) first_emp = sq;
+        const float raw_p = r.pol[sq];
+        const float p = (std::isfinite(raw_p) && raw_p > 0.0f) ? raw_p : 0.0f;
         ord[size_t(sq)] = {p, sq};
         psum += double(p);
       } else {
         ord[size_t(sq)] = {0.0f, sq};
       }
     }
-    if (psum <= 1e-12) {
+    if (first_emp < 0) {
+      // Full board (no empty squares): leave policy/top16 zeroed and best_idx=0
+      best_idx[i] = 0u;
+      continue;
+    }
+    if (psum <= 1e-12 || !std::isfinite(psum)) {
+      for (int sq = 0; sq < kN; ++sq) ord[size_t(sq)] = {0.0f, sq};
       ord[size_t(first_emp)].first = 1.0f;
       psum = 1.0;
     }
@@ -435,13 +449,15 @@ inline Nf4DiffStats CompareS7Nf4Bins(const std::string& ref_path, const std::str
     uint32_t ver = 0, ncfg = 0;
     std::memcpy(&ver, b.data() + 8, 4);
     std::memcpy(&ncfg, b.data() + 12, 4);
-    if (ver != 4 || ncfg < 55) throw std::runtime_error("requires PDEC1 v4 ncfg>=55");
+    if (ver != 4 || ncfg < 55 || ncfg > 4096u) throw std::runtime_error("requires PDEC1 v4 valid ncfg>=55");
+    const size_t hdr_end = 16 + size_t(ncfg) * 4 + 32;
+    if (hdr_end > b.size()) throw std::runtime_error("CompareS7Nf4Bins: truncated header");
     int32_t iv37 = 0, iv48 = 0;
     std::memcpy(&iv37, b.data() + 16 + 37 * 4, 4);
     std::memcpy(&iv48, b.data() + 16 + 48 * 4, 4);
     ntens = iv37;
     nf4_g = iv48;
-    off = 16 + size_t(ncfg) * 4 + 32;
+    off = hdr_end;
   };
   size_t off_a = 0, off_b = 0;
   int ga = 0, gb = 0, na = 0, nb = 0;
@@ -450,27 +466,45 @@ inline Nf4DiffStats CompareS7Nf4Bins(const std::string& ref_path, const std::str
   if (na != nb || ga != gb || na != s7train::P_COUNT) {
     throw std::runtime_error("CompareS7Nf4Bins: incompatible S7 NF4 headers");
   }
+  auto require_avail = [&](size_t bytes) {
+    if (bytes > ba.size() - off_a || bytes > bb.size() - off_b) {
+      throw std::runtime_error("CompareS7Nf4Bins: truncated tensor payload");
+    }
+  };
 
   Nf4DiffStats st{};
   double sc_num = 0.0, sc_den = 0.0;
   for (int i = 0; i < na; ++i) {
+    require_avail(12);
     uint32_t ra[3], rb[3];
     std::memcpy(ra, ba.data() + off_a, 12); off_a += 12;
     std::memcpy(rb, bb.data() + off_b, 12); off_b += 12;
     if (ra[0] != rb[0] || ra[1] != rb[1] || ra[2] != rb[2]) {
       throw std::runtime_error("CompareS7Nf4Bins: tensor kind/shape mismatch at index " + std::to_string(i));
     }
-    const size_t n = size_t(ra[1]) * size_t(ra[2]);
+    const uint64_t n64 = uint64_t(ra[1]) * uint64_t(ra[2]);
+    if (n64 > uint64_t(ba.size()) * 2u) {
+      throw std::runtime_error("CompareS7Nf4Bins: tensor shape exceeds file size");
+    }
+    const size_t n = static_cast<size_t>(n64);
     if (ra[0] == 0u) {
+      require_avail(n * 4);
       off_a += n * 4; off_b += n * 4;
     } else if (ra[0] == 2u) {
+      require_avail(n * 2);
       off_a += n * 2; off_b += n * 2;
     } else if (ra[0] == 1u) {
       const size_t sz = size_t(ra[1]) * 2 + n;
+      require_avail(sz);
       off_a += sz; off_b += sz;
     } else if (ra[0] == 3u) {
-      const int g = (ga > 0) ? ga : int(ra[2]);
-      const size_t ng = n / size_t(g);
+      const uint64_t g64 = (ga > 0) ? uint64_t(ga) : uint64_t(ra[2]);
+      if (g64 == 0 || (n64 % g64) != 0 || (n & 1u) != 0) {
+        throw std::runtime_error("CompareS7Nf4Bins: invalid NF4 group/shape at index " + std::to_string(i));
+      }
+      const size_t ng = static_cast<size_t>(n64 / g64);
+      const size_t pk_bytes = n / 2;
+      require_avail(ng * 2 + pk_bytes);
       for (size_t k = 0; k < ng; ++k) {
         uint16_t h1 = 0, h2 = 0;
         std::memcpy(&h1, ba.data() + off_a + k * 2, 2);
@@ -482,7 +516,6 @@ inline Nf4DiffStats CompareS7Nf4Bins(const std::string& ref_path, const std::str
         sc_den += s1 * s1;
       }
       off_a += ng * 2; off_b += ng * 2;
-      const size_t pk_bytes = n / 2;
       int flipped = 0;
       for (size_t k = 0; k < pk_bytes; ++k) {
         const uint8_t xr = ba[off_a + k] ^ bb[off_b + k];
@@ -527,6 +560,7 @@ class SharedGpuBroker {
     std::mutex done_mu;
     std::condition_variable done_cv;
     bool done = true;
+    std::string err;
   };
 
   struct PendingReq {
@@ -573,14 +607,26 @@ class SharedGpuBroker {
 
   const pdec4gpu::ModelMeta& Meta() const { return backend_.Meta(); }
   int StateFloats(int S = 11) const { return backend_.StateFloats(S); }
+  int MaxGpuBatch() const { return max_gpu_batch_; }
 
   void Enqueue(ClientSlotBuf* buf, int B, bool softmax_out) {
+    if (B <= 0 || B > max_gpu_batch_) {
+      throw std::runtime_error("SharedGpuBroker::Enqueue: batch size exceeds max_gpu_batch");
+    }
     {
       std::lock_guard<std::mutex> lk(buf->done_mu);
       buf->done = false;
+      buf->err.clear();
     }
     {
       std::lock_guard<std::mutex> lk(mu_);
+      if (stop_) {
+        std::lock_guard<std::mutex> dlk(buf->done_mu);
+        buf->err = "SharedGpuBroker::Enqueue: broker already shut down";
+        buf->done = true;
+        buf->done_cv.notify_one();
+        throw std::runtime_error(buf->err);
+      }
       queue_.push_back(PendingReq{buf, B, softmax_out});
       queued_boards_ += B;
     }
@@ -590,6 +636,11 @@ class SharedGpuBroker {
   void Wait(ClientSlotBuf* buf) {
     std::unique_lock<std::mutex> lk(buf->done_mu);
     buf->done_cv.wait(lk, [&]() { return buf->done; });
+    if (!buf->err.empty()) {
+      const std::string msg = buf->err;
+      buf->err.clear();
+      throw std::runtime_error(msg);
+    }
   }
 
   void DownloadPoolState(int sid, float* host_out) {
@@ -610,27 +661,44 @@ class SharedGpuBroker {
     int total_B = 0;
   };
 
-  void DrainSlot(int gpu_slot, InFlightBatch& inf) {
-    if (inf.total_B <= 0) return;
-    {
-      std::lock_guard<std::mutex> lk(io_mu_);
-      backend_.WaitTreeBatch(gpu_slot);
-    }
-    const float* lg = backend_.GetSlotLogitsBuf(gpu_slot);
-    const float* va = backend_.GetSlotValuesBuf(gpu_slot);
-    int off = 0;
-    for (const auto& r : inf.reqs) {
-      std::memcpy(r.buf->logits.data(), lg + size_t(off) * kN, size_t(r.B) * kN * sizeof(float));
-      std::memcpy(r.buf->values.data(), va + size_t(off), size_t(r.B) * sizeof(float));
-      off += r.B;
+  void FailReqs(std::vector<PendingReq>& reqs, const std::string& msg) {
+    for (const auto& r : reqs) {
       {
         std::lock_guard<std::mutex> lk(r.buf->done_mu);
+        r.buf->err = msg;
         r.buf->done = true;
       }
       r.buf->done_cv.notify_one();
     }
-    inf.reqs.clear();
-    inf.total_B = 0;
+    reqs.clear();
+  }
+
+  void DrainSlot(int gpu_slot, InFlightBatch& inf) {
+    if (inf.total_B <= 0) return;
+    try {
+      {
+        std::lock_guard<std::mutex> lk(io_mu_);
+        backend_.WaitTreeBatch(gpu_slot);
+      }
+      const float* lg = backend_.GetSlotLogitsBuf(gpu_slot);
+      const float* va = backend_.GetSlotValuesBuf(gpu_slot);
+      int off = 0;
+      for (const auto& r : inf.reqs) {
+        std::memcpy(r.buf->logits.data(), lg + size_t(off) * kN, size_t(r.B) * kN * sizeof(float));
+        std::memcpy(r.buf->values.data(), va + size_t(off), size_t(r.B) * sizeof(float));
+        off += r.B;
+        {
+          std::lock_guard<std::mutex> lk(r.buf->done_mu);
+          r.buf->done = true;
+        }
+        r.buf->done_cv.notify_one();
+      }
+      inf.reqs.clear();
+      inf.total_B = 0;
+    } catch (const std::exception& e) {
+      FailReqs(inf.reqs, std::string("SharedGpuBroker::DrainSlot: ") + e.what());
+      inf.total_B = 0;
+    }
   }
 
   void DispatchLoop() {
@@ -682,23 +750,28 @@ class SharedGpuBroker {
       // Wait if this slot is still in flight from 2 steps ago
       DrainSlot(cur_slot, inflight[cur_slot]);
 
-      uint8_t* dst_ct = backend_.GetSlotCtBuf(cur_slot);
-      pdec4gpu::BatchTask* dst_tk = backend_.GetSlotTaskBuf(cur_slot);
-      int off = 0;
-      for (const auto& r : batch) {
-        std::memcpy(dst_ct + size_t(off) * kN, r.buf->ct.data(), size_t(r.B) * kN);
-        std::memcpy(dst_tk + size_t(off), r.buf->tasks.data(), size_t(r.B) * sizeof(pdec4gpu::BatchTask));
-        off += r.B;
-      }
+      try {
+        uint8_t* dst_ct = backend_.GetSlotCtBuf(cur_slot);
+        pdec4gpu::BatchTask* dst_tk = backend_.GetSlotTaskBuf(cur_slot);
+        int off = 0;
+        for (const auto& r : batch) {
+          std::memcpy(dst_ct + size_t(off) * kN, r.buf->ct.data(), size_t(r.B) * kN);
+          std::memcpy(dst_tk + size_t(off), r.buf->tasks.data(), size_t(r.B) * sizeof(pdec4gpu::BatchTask));
+          off += r.B;
+        }
 
-      {
-        std::lock_guard<std::mutex> lk(io_mu_);
-        backend_.SubmitTreeBatchAsync(cur_slot, batch_B, batch_sm);
+        {
+          std::lock_guard<std::mutex> lk(io_mu_);
+          backend_.SubmitTreeBatchAsync(cur_slot, batch_B, batch_sm);
+        }
+        inflight[cur_slot].reqs = std::move(batch);
+        inflight[cur_slot].total_B = batch_B;
+        total_batches_.fetch_add(1, std::memory_order_relaxed);
+        total_boards_.fetch_add(uint64_t(batch_B), std::memory_order_relaxed);
+      } catch (const std::exception& e) {
+        FailReqs(batch, std::string("SharedGpuBroker::Submit: ") + e.what());
+        continue;
       }
-      inflight[cur_slot].reqs = std::move(batch);
-      inflight[cur_slot].total_B = batch_B;
-      total_batches_.fetch_add(1, std::memory_order_relaxed);
-      total_boards_.fetch_add(uint64_t(batch_B), std::memory_order_relaxed);
 
       // Overlap: drain previous slot while cur_slot executes on GPU!
       const int prev_slot = 1 - cur_slot;
@@ -734,6 +807,9 @@ class BrokerClientView final : public pdec4gpu::IGpuBatchEvaluator {
  public:
   BrokerClientView(SharedGpuBroker& broker, int sid_base, int pool_cap, int max_local_batch)
       : broker_(broker), sid_base_(sid_base), pool_cap_(pool_cap), max_local_batch_(max_local_batch) {
+    if (max_local_batch_ <= 0 || max_local_batch_ > broker_.MaxGpuBatch()) {
+      throw std::runtime_error("BrokerClientView: invalid max_local_batch");
+    }
     for (int s = 0; s < 2; ++s) {
       slots_[s].ct.resize(size_t(max_local_batch_) * kN, 2u);
       slots_[s].tasks.resize(size_t(max_local_batch_));
@@ -751,9 +827,15 @@ class BrokerClientView final : public pdec4gpu::IGpuBatchEvaluator {
     }
   }
   void DownloadPoolState(int sid, float* host_state_out) override {
+    if (sid < 0 || sid >= pool_cap_) {
+      throw std::runtime_error("BrokerClientView::DownloadPoolState: sid out of bounds");
+    }
     broker_.DownloadPoolState(sid_base_ + sid, host_state_out);
   }
   void UploadPoolState(int sid, const float* host_state_in) override {
+    if (sid < 0 || sid >= pool_cap_) {
+      throw std::runtime_error("BrokerClientView::UploadPoolState: sid out of bounds");
+    }
     broker_.UploadPoolState(sid_base_ + sid, host_state_in);
   }
   uint8_t* GetSlotCtBuf(int slot) override { return slots_[slot & 1].ct.data(); }
@@ -768,8 +850,18 @@ class BrokerClientView final : public pdec4gpu::IGpuBatchEvaluator {
     }
     auto& tk = slots_[s].tasks;
     for (int i = 0; i < B; ++i) {
-      if (tk[size_t(i)].parent_sid >= 0) tk[size_t(i)].parent_sid += sid_base_;
-      if (tk[size_t(i)].dst_sid >= 0) tk[size_t(i)].dst_sid += sid_base_;
+      if (tk[size_t(i)].parent_sid >= 0) {
+        if (tk[size_t(i)].parent_sid >= pool_cap_) {
+          throw std::runtime_error("BrokerClientView: parent_sid out of bounds");
+        }
+        tk[size_t(i)].parent_sid += sid_base_;
+      }
+      if (tk[size_t(i)].dst_sid >= 0) {
+        if (tk[size_t(i)].dst_sid >= pool_cap_) {
+          throw std::runtime_error("BrokerClientView: dst_sid out of bounds");
+        }
+        tk[size_t(i)].dst_sid += sid_base_;
+      }
     }
     broker_.Enqueue(&slots_[s], B, softmax_out);
   }

@@ -1695,23 +1695,25 @@ int main(int argc, char** argv) {
     for (int r = 0; r < 11; ++r) {
       if (b.cell[r * 11 + 2] == kWhite) b.cell[r * 11 + 2] = kBlack;
     }
-    // Re-verify board cleanly via Play/Rebuild: simplest is direct 2-bridge unstoppable Black win!
+    // Re-verify board cleanly via Play(): direct 2-bridge unstoppable Black win!
     b.Reset();
-    for (int r = 0; r < 9; ++r) b.cell[r * 11 + 5] = kBlack;
-    b.cell[9 * 11 + 5] = kBlack;  // row 9 col 5 -> touches bottom edge via (10,4) AND (10,5)!
-    // Fill most cells with White on right side only (no L-R connection) so n_empty is small!
-    int stones = 0;
-    for (int r = 0; r < 11; ++r)
-      for (int c = 0; c < 11; ++c)
-        if (b.cell[r * 11 + c] == kBlack) ++stones;
-    for (int r = 0; r < 11; ++r) {
-      for (int c = 6; c < 11; ++c) {
-        if (b.cell[r * 11 + c] == kEmpty) { b.cell[r * 11 + c] = kWhite; ++stones; }
+    for (int r = 0; r <= 9; ++r) {
+      b.to_move = kBlack;
+      if (!b.Play(r * 11 + 5)) {
+        std::fprintf(stderr, "FAIL [4c_dag_livelock_test] setup Play(Black) failed\n");
+        std::exit(1);
       }
     }
-    b.n_stones = uint8_t(stones);
+    for (int r = 0; r < 11; ++r) {
+      for (int c = 6; c < 11; ++c) {
+        b.to_move = kWhite;
+        if (!b.Play(r * 11 + c)) {
+          std::fprintf(stderr, "FAIL [4c_dag_livelock_test] setup Play(White) failed\n");
+          std::exit(1);
+        }
+      }
+    }
     b.to_move = kWhite;
-    b.winner = 0;
     GpuMctsParams p;
     p.batch_size = 8; p.pool_cap = 4096; p.max_nodes = 16384; p.reuse_tree = true;
     p.EnableTier1();

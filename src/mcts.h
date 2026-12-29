@@ -1484,8 +1484,15 @@ class MctsEngine {
       edges_.push_back(Edge{p, -1, 0, uint8_t(sq), 0});
       sum += p; ++cnt;
     }
-    const float inv = 1.f / sum;
-    for (int e = n.first_edge; e < n.first_edge + cnt; ++e) edges_[e].prior *= inv;
+    if (cnt > 0) {
+      if (sum > 0.f && std::isfinite(sum)) {
+        const float inv = 1.f / sum;
+        for (int e = n.first_edge; e < n.first_edge + cnt; ++e) edges_[e].prior *= inv;
+      } else {
+        const float uni = 1.f / float(cnt);
+        for (int e = n.first_edge; e < n.first_edge + cnt; ++e) edges_[e].prior = uni;
+      }
+    }
     n.n_edges = int16_t(cnt);
     return out.value;
   }
@@ -1533,8 +1540,11 @@ class MctsEngine {
 
   void WorkerLoop(int tid) {
     if (!cpus_.empty()) {
-      cpu_set_t cs; CPU_ZERO(&cs); CPU_SET(cpus_[tid % cpus_.size()], &cs);
-      pthread_setaffinity_np(pthread_self(), sizeof(cs), &cs);
+      const int cid = cpus_[size_t(tid) % cpus_.size()];
+      if (cid >= 0 && cid < CPU_SETSIZE) {
+        cpu_set_t cs; CPU_ZERO(&cs); CPU_SET(cid, &cs);
+        pthread_setaffinity_np(pthread_self(), sizeof(cs), &cs);
+      }
     }
     IEvaluator* ev = evs_[tid].get();
     std::vector<int> path; path.reserve(128);
@@ -1908,8 +1918,15 @@ class MctsEngine {
             loc_edges.push_back(Edge{pr, -1, 0, uint8_t(sq), 0});
             sum += pr;
           }
-          const float inv = 1.f / sum;
-          for (auto& ed : loc_edges) ed.prior *= inv;
+          if (!loc_edges.empty()) {
+            if (sum > 0.f && std::isfinite(sum)) {
+              const float inv = 1.f / sum;
+              for (auto& ed : loc_edges) ed.prior *= inv;
+            } else {
+              const float uni = 1.f / float(loc_edges.size());
+              for (auto& ed : loc_edges) ed.prior = uni;
+            }
+          }
         }
         const double e_us = std::chrono::duration<double, std::micro>(Clock::now() - te0).count();
         eval_ema_us = (eval_ema_us == 0.0) ? e_us : (0.8 * eval_ema_us + 0.2 * e_us);

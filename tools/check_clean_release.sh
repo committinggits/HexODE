@@ -94,7 +94,7 @@ echo "=== [3/5] Checking for stray VCS metadata or Python bytecode ==="
 if [ -d .git ]; then
     echo "  [WARN] .git directory present (omit .git when packaging a release tarball)"
 fi
-if find . -maxdepth 6 -name '*.pyc' | grep -q .; then
+if find . -maxdepth 6 ! -path './.git/*' ! -path './build/*' -name '*.pyc' | grep -q .; then
     echo "  [FAIL] Stray .pyc bytecode files found (embed local paths)"
     hits=$((hits + 1))
 fi
@@ -105,7 +105,10 @@ if [ -f weights/SHA256SUMS.txt ]; then
         echo "  [FAIL] Absolute path in weights/SHA256SUMS.txt"
         hits=$((hits + 1))
     fi
-    (cd weights && sha256sum -c SHA256SUMS.txt)
+    if ! (cd weights && sha256sum -c SHA256SUMS.txt); then
+        echo "  [FAIL] SHA-256 mismatch in weights/SHA256SUMS.txt"
+        hits=$((hits + 1))
+    fi
 else
     echo "  [FAIL] Missing weights/SHA256SUMS.txt"
     hits=$((hits + 1))
@@ -117,7 +120,10 @@ if [ -f data/SHA256SUMS.txt ]; then
         echo "  [FAIL] Absolute path in data/SHA256SUMS.txt"
         hits=$((hits + 1))
     fi
-    (cd data && sha256sum -c SHA256SUMS.txt)
+    if ! (cd data && sha256sum -c SHA256SUMS.txt); then
+        echo "  [FAIL] SHA-256 mismatch in data/SHA256SUMS.txt"
+        hits=$((hits + 1))
+    fi
 else
     echo "  [FAIL] Missing data/SHA256SUMS.txt"
     hits=$((hits + 1))
@@ -127,15 +133,28 @@ if [ -f data/games/SHA256SUMS.txt ]; then
         echo "  [FAIL] Absolute path in data/games/SHA256SUMS.txt"
         hits=$((hits + 1))
     fi
-    (cd data/games && sha256sum -c --quiet SHA256SUMS.txt)
-    echo "  data/games/SHA256SUMS.txt: OK ($(wc -l < data/games/SHA256SUMS.txt) files)"
+    if (cd data/games && sha256sum -c --quiet SHA256SUMS.txt); then
+        echo "  data/games/SHA256SUMS.txt: OK ($(wc -l < data/games/SHA256SUMS.txt) files)"
+    else
+        echo "  [FAIL] SHA-256 mismatch in data/games/SHA256SUMS.txt"
+        hits=$((hits + 1))
+    fi
+else
+    echo "  [FAIL] Missing data/games/SHA256SUMS.txt"
+    hits=$((hits + 1))
 fi
 if [ -f paper/SHA256SUMS.txt ]; then
     if grep -qE '^[^ ]+  /' paper/SHA256SUMS.txt; then
         echo "  [FAIL] Absolute path in paper/SHA256SUMS.txt"
         hits=$((hits + 1))
     fi
-    (cd paper && sha256sum -c SHA256SUMS.txt)
+    if ! (cd paper && sha256sum -c SHA256SUMS.txt); then
+        echo "  [FAIL] SHA-256 mismatch in paper/SHA256SUMS.txt"
+        hits=$((hits + 1))
+    fi
+else
+    echo "  [FAIL] Missing paper/SHA256SUMS.txt"
+    hits=$((hits + 1))
 fi
 
 if [ "$hits" -ne 0 ]; then

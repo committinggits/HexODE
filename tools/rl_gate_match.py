@@ -70,20 +70,21 @@ def main():
 
     with open(args.book) as fh:
         opens = json.load(fh)
+    if args.games <= 0 or (args.games % 2) != 0 or args.games > 2 * len(opens):
+        raise ValueError(f"--games must be positive, even, and <= {2 * len(opens)}, got {args.games}")
     n_pairs = args.games // 2
     opens = opens[:n_pairs]
     n_games = len(opens) * 2
-    assert n_games == args.games
 
     pool_a = 65536 if args.b_kind == "hexode" else 98304
     a_cmd = build_hexode_cmd(args.a_bin, args.gtp_bin, args.ms, args.cpus, pool_a)
     if args.b_kind == "hexode":
-        assert args.b_bin, "--b-bin required for --b-kind hexode"
+        if not args.b_bin:
+            raise ValueError("--b-bin required for --b-kind hexode")
         b_cmd = build_hexode_cmd(args.b_bin, args.gtp_bin, args.ms, args.cpus, 65536)
     else:
-        assert args.katahex_bin and args.katahex_model and args.katahex_cfg, (
-            "--katahex-bin, --katahex-model, and --katahex-cfg required for --b-kind katahex"
-        )
+        if not (args.katahex_bin and args.katahex_model and args.katahex_cfg):
+            raise ValueError("--katahex-bin, --katahex-model, and --katahex-cfg required for --b-kind katahex")
         b_cmd = FM.build_katahex_cmd(
             args.katahex_bin, args.katahex_model, args.katahex_cfg, args.ms, args.kh_threads, args.cpus
         )
@@ -91,14 +92,15 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(args.csv)), exist_ok=True)
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
 
-    ea = FM.GtpEngine(a_cmd, "A-GPU")
-    eb = FM.GtpEngine(b_cmd, "B-GPU")
-    ea.send("boardsize 11")
-    eb.send("boardsize 11")
-
+    ea = eb = None
     t0_all = time.perf_counter()
     recs = []
     try:
+        ea = FM.GtpEngine(a_cmd, "A-GPU")
+        eb = FM.GtpEngine(b_cmd, "B-GPU")
+        ea.send("boardsize 11")
+        eb.send("boardsize 11")
+
         for gi in range(n_games):
             op = opens[gi // 2]
             g1, g2 = op["open_b"], op["open_w"]
@@ -127,12 +129,22 @@ def main():
                     ev, wm = ea.try_stats()
                     aev += ev
                     awm += wm
-                    if tok == "resign":
-                        winner = 3 - turn
-                        term = "resign"
+                    if tok in ("resign", "pass"):
+                        if tok == "pass":
+                            term = "pass_vc"
+                            if V.vc_win(board, 3 - turn):
+                                winner = 3 - turn
+                            elif V.vc_win(board, turn):
+                                winner = turn
+                            else:
+                                winner = 3 - turn
+                        else:
+                            winner = 3 - turn
+                            term = "resign"
                         break
                     sq = V.parse_sq(tok)
-                    assert board[sq] == 0, f"A illegal {tok}"
+                    if board[sq] != 0:
+                        raise RuntimeError(f"A illegal {tok}")
                     board[sq] = turn
                     moves.append(tok)
                     eb.send(f"play {col} {tok}")
@@ -158,7 +170,8 @@ def main():
                             winner = 3 - turn
                         break
                     sq = V.parse_sq(tok)
-                    assert board[sq] == 0, f"B illegal {tok}"
+                    if board[sq] != 0:
+                        raise RuntimeError(f"B illegal {tok}")
                     board[sq] = turn
                     moves.append(tok)
                     ea.send(f"play {col} {tok}")
@@ -167,12 +180,16 @@ def main():
                     winner = turn
                 turn = 3 - turn
 
-            recs.append({
+            rec = {
                 "game": gi, "open_b": g1, "open_w": g2, "a_is_black": int(a_side == 1),
                 "winner_is_a": int(winner == a_side), "plies": ply, "term": term,
                 "a_ms": ams, "b_ms": bms, "a_mv": amv, "b_mv": bmv,
-                "a_evals": aev, "a_warm": awm, "b_evals": bev, "moves": " ".join(moves),
-            })
+                "a_evals": aev, "a_warm": awm,
+            }
+            if args.b_kind == "hexode":
+                rec["b_evals"] = bev
+            rec["moves"] = " ".join(moves)
+            recs.append(rec)
 
             if (gi + 1) % 8 == 0 or (gi + 1) == n_games:
                 done = gi + 1
@@ -189,11 +206,13 @@ def main():
                     flush=True,
                 )
     finally:
-        ea.close()
-        eb.close()
+        if ea is not None:
+            ea.close()
+        if eb is not None:
+            eb.close()
 
     with open(args.csv, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(recs[0].keys()))
+        w = csv.DictWriter(f, fieldnames=list(recs[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(recs)
 
@@ -218,7 +237,7 @@ def main():
     bmv = sum(r["b_mv"] for r in recs)
     aev = sum(r["a_evals"] for r in recs)
     awm = sum(r["a_warm"] for r in recs)
-    bev = sum(r["b_evals"] for r in recs)
+    bev = sum(r.get("b_evals", 0) for r in recs)
     p, lo, hi = V.wilson(aw, n_games)
     pm = V.mcnemar_exact(sw_a, sw_b)
     d_elo = V.elo(p)
@@ -228,7 +247,8 @@ def main():
     a_nps = aev / max(1e-9, ams / 1000.0)
     b_nps = (bev / max(1e-9, bms / 1000.0)) if bev > 0 else 0.0
 
-    promote = bool(replay_ok and ((aw >= 34) or (aw >= 33 and sw_a > sw_b)))
+    half = n_games // 2
+    promote = bool(replay_ok and ((aw >= half + 2) or (aw >= half + 1 and sw_a > sw_b)))
 
     summary = {
         "tag": args.tag,
