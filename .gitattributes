@@ -1,0 +1,20 @@
+* text=auto eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.h text eol=lf
+*.hpp text eol=lf
+*.cpp text eol=lf
+*.cu text eol=lf
+*.cuh text eol=lf
+*.tex text eol=lf
+*.md text eol=lf
+Makefile text eol=lf
+*.bin binary
+*.s6dt binary
+*.s7ck binary
+*.s8ck binary
+*.pdf binary
+*.png binary

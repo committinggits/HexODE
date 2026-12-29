@@ -144,10 +144,11 @@ void LoadS8BinExactDequant(const std::string& path, LoadedS8File& out) {
     rd(&kind, 4);
     rd(&rows, 4);
     rd(&cols, 4);
-    const int n = int(rows * cols);
-    if (n != sp.numel) {
+    const uint64_t n64 = uint64_t(rows) * uint64_t(cols);
+    if (n64 != uint64_t(sp.numel)) {
       throw std::runtime_error(std::string("S8GpuEngine(l2fp16): size mismatch on ") + sp.name);
     }
+    const int n = sp.numel;
     float* dst = out.params.data() + sp.offset;
     if (kind == 0) {
       rd(dst, size_t(n) * 4);
@@ -156,6 +157,9 @@ void LoadS8BinExactDequant(const std::string& path, LoadedS8File& out) {
       rd(h.data(), size_t(n) * 2);
       for (int j = 0; j < n; ++j) dst[j] = s8train::Fp16BitsToF32(h[static_cast<size_t>(j)]);
     } else if (kind == 1) {
+      if (rows == 0 || cols == 0) {
+        throw std::runtime_error(std::string("S8GpuEngine(l2fp16): zero shape on ") + sp.name);
+      }
       std::vector<uint16_t> sh(static_cast<size_t>(rows));
       std::vector<int8_t> q(static_cast<size_t>(n));
       rd(sh.data(), size_t(rows) * 2);
@@ -165,6 +169,9 @@ void LoadS8BinExactDequant(const std::string& path, LoadedS8File& out) {
         for (uint32_t c = 0; c < cols; ++c) dst[size_t(r) * cols + c] = float(q[size_t(r) * cols + c]) * s;
       }
     } else if (kind == 3) {
+      if (nf4_g <= 0 || (n % nf4_g) != 0 || (n & 1) != 0) {
+        throw std::runtime_error(std::string("S8GpuEngine(l2fp16): invalid NF4 shape/group on ") + sp.name);
+      }
       const int ng = n / nf4_g;
       std::vector<uint16_t> sh(static_cast<size_t>(ng));
       std::vector<uint8_t> pk(static_cast<size_t>(n / 2));
@@ -862,6 +869,9 @@ void S8GpuEngine::CopyPoolSlot(int dst_sid, int src_sid) {
 }
 
 void S8GpuEngine::DownloadPoolState(int sid, float* host_state_out) {
+  if (!impl_->d_pool || sid < 0 || sid >= pool_cap_) {
+    throw std::runtime_error("S8GpuEngine(l2fp16)::DownloadPoolState: sid out of bounds");
+  }
   const int n_s = kD * kMaxCells;
   const int n_x = 2 * kDtot * kMaxCells;
   const uint8_t* p = impl_->d_pool + size_t(sid) * impl_->pool_slot_bytes;
@@ -872,6 +882,7 @@ void S8GpuEngine::DownloadPoolState(int sid, float* host_state_out) {
   } else {
     const __half* hx = reinterpret_cast<const __half*>(p + size_t(n_s) * sizeof(float));
     k_s8f_f16_to_f32<<<(n_x + 255) / 256, 256, 0, impl_->stream>>>(hx, impl_->d_tmp_x_f32, n_x);
+    CUDA_CHECK_S8FAST(cudaGetLastError());
     CUDA_CHECK_S8FAST(cudaMemcpyAsync(host_state_out + n_s, impl_->d_tmp_x_f32,
                                       size_t(n_x) * sizeof(float), cudaMemcpyDeviceToHost, impl_->stream));
   }
@@ -879,6 +890,9 @@ void S8GpuEngine::DownloadPoolState(int sid, float* host_state_out) {
 }
 
 void S8GpuEngine::UploadPoolState(int sid, const float* host_state_in) {
+  if (!impl_->d_pool || sid < 0 || sid >= pool_cap_) {
+    throw std::runtime_error("S8GpuEngine(l2fp16)::UploadPoolState: sid out of bounds");
+  }
   const int n_s = kD * kMaxCells;
   const int n_x = 2 * kDtot * kMaxCells;
   uint8_t* p = impl_->d_pool + size_t(sid) * impl_->pool_slot_bytes;
@@ -891,6 +905,7 @@ void S8GpuEngine::UploadPoolState(int sid, const float* host_state_in) {
     CUDA_CHECK_S8FAST(cudaMemcpyAsync(impl_->d_tmp_x_f32, host_state_in + n_s,
                                       size_t(n_x) * sizeof(float), cudaMemcpyHostToDevice, impl_->stream));
     k_s8f_f32_to_f16<<<(n_x + 255) / 256, 256, 0, impl_->stream>>>(impl_->d_tmp_x_f32, hx, n_x);
+    CUDA_CHECK_S8FAST(cudaGetLastError());
   }
   CUDA_CHECK_S8FAST(cudaStreamSynchronize(impl_->stream));
 }
@@ -913,7 +928,8 @@ void S8GpuEngine::EvalBatchDual(int S, int B, const uint8_t* ct_batch, const flo
   const int sf = kS8StateChannels * N;
 
   if ((init_states || out_states) && B > impl_->flat_cap) {
-    if (impl_->d_flat_tmp) CUDA_CHECK_S8FAST(cudaFree(impl_->d_flat_tmp));
+    if (impl_->d_flat_tmp) { CUDA_CHECK_S8FAST(cudaFree(impl_->d_flat_tmp)); impl_->d_flat_tmp = nullptr; }
+    impl_->flat_cap = 0;
     CUDA_CHECK_S8FAST(cudaMalloc(&impl_->d_flat_tmp, size_t(B) * kS8StateChannels * kMaxCells * sizeof(float)));
     impl_->flat_cap = B;
   }
@@ -1065,6 +1081,7 @@ double S8GpuEngine::BenchKernelUs(int S, int B, int kp, int kc, bool is_warm, bo
   for (int i = 0; i < warmup; ++i) launch();
   CUDA_CHECK_S8FAST(cudaStreamSynchronize(impl_->stream));
 
+  if (reps <= 0) throw std::runtime_error("S8GpuEngine(l2fp16)::BenchKernelUs: reps must be > 0");
   cudaEvent_t ev0, ev1;
   CUDA_CHECK_S8FAST(cudaEventCreate(&ev0));
   CUDA_CHECK_S8FAST(cudaEventCreate(&ev1));
@@ -1080,6 +1097,11 @@ double S8GpuEngine::BenchKernelUs(int S, int B, int kp, int kc, bool is_warm, bo
 }
 
 double S8GpuEngine::BenchTreeE2eUs(int B, int kp, int kc, bool is_warm, int reps, int warmup) {
+  if (B <= 0 || B > impl_->max_batch) throw std::runtime_error("S8GpuEngine(l2fp16)::BenchTreeE2eUs: invalid B");
+  if (reps <= 0) throw std::runtime_error("S8GpuEngine(l2fp16)::BenchTreeE2eUs: reps must be > 0");
+  if (!impl_->d_pool || pool_cap_ < 2 * B) {
+    throw std::runtime_error("S8GpuEngine(l2fp16)::BenchTreeE2eUs: state pool too small");
+  }
   std::vector<uint8_t> ct(static_cast<size_t>(B) * kMaxCells, 2);
   std::vector<pdec4gpu::BatchTask> tk(static_cast<size_t>(B));
   for (int i = 0; i < B; ++i) {

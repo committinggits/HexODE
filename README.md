@@ -10,7 +10,7 @@
 
 **100% Zero PyTorch / Zero libtorch:** every engine binary, inference kernel, training loop, self-play RL loop, and verification test is pure C++17/20, CUDA, inline-PTX (`sm_89`), and raw AVX2/FMA.
 
-This standalone open-source release repository includes:
+This standalone public release repository (licensed under `MITNC-1.0`, see `LICENSE`) includes:
 - **Certified Weights (`weights/` + `SHA256SUMS.txt`):**
   - `weights/hexode_champion_128k.bin` — **#1 Overall RL Champion** (`S7_rl_r3_lr4e-4`, `127,390 B = 124.40 KiB` payload, `3647.7 ± 420.6` Elo RTX 4090, `9/64 = 14.1%` vs `258 MB KataHex-b28 16T`)
   - `weights/hexode_s7_28ep_128k.bin` — Supervised Distillation Baseline (`S7_xaxb_128k_28ep`, `127,390 B = 124.40 KiB`, `3595.7 ± 419.1` Elo RTX 4090 / `3166.7 ± 134.1` Elo CPU 1T)
@@ -274,7 +274,8 @@ python3 tools/rl_gate_match.py \
 .
 ├── Makefile                                  # cpu, gpu, train, selfplay, test, gpu-test, check-clean, clean
 ├── README.md                                 # Documentation, calibrated Elo tables, architecture, RL & training
-├── LICENSE                                   # MIT License
+├── LICENSE                                   # MIT + NO CLAUDE License (MITNC-1.0)
+├── .gitattributes                            # Enforce LF on CSV/text and binary on weights/datasets/PDFs
 ├── .gitignore
 ├── src/
 │   ├── hex_core.h                            # Hex 11x11 exact rules, union-find + BFS, canonical frame
@@ -325,11 +326,12 @@ python3 tools/rl_gate_match.py \
 │   ├── test_symmetry_and_parity.cpp          # C_2 x sigma symmetry, 204/204 AVX2 parity (3 models), & solvers
 │   ├── test_s7_selfplay_cpu.cpp              # Self-play canonicalization, dedup, blocklist, & S6DT roundtrip
 │   ├── test_gpu_mcts_cpu.cpp                 # 30/30 CPU-only GPU MCTS + :hetero soundness suite
+│   ├── test_hardening_cpu.cpp                # Binary parser, broker, MCTS, and CLI/GTP hardening regression tests
 │   └── test_s7_gradcheck.cu                  # Optional GPU central-FD gradcheck (`make gpu-test`)
 ├── paper/
 │   ├── hex_chiral_pde_complete_monograph.{tex,pdf}  # Complete scientific monograph
 │   ├── prng_peeling_algorithm.{tex,pdf}             # Companion Peel-to-PRNG-Noise paper
-│   ├── figures/                                     # Publication vector figures
+│   ├── figures/ & figs/                             # Publication vector figures
 │   ├── README.md
 │   └── SHA256SUMS.txt
 └── tools/

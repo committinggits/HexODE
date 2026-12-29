@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+permissions:
+  contents: read
+
+jobs:
+  cpu-verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Release hygiene and SHA-256 integrity audit
+        run: make check-clean
+
+      - name: Validate Python tools and JSON configs
+        run: |
+          python3 -B -m py_compile tools/*.py
+          python3 -B -m json.tool data/fair50_openings.json > /dev/null
+
+      - name: Build and run all pure-CPU test suites
+        run: make -j"$(nproc)" test
+
+      - name: Independently replay and verify archived match CSVs
+        run: python3 -B tools/verify_hex_games.py data/sample_endgames.csv data/games/strip7_rl/*.csv data/games/external_gauntlet/*.csv

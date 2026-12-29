@@ -55,11 +55,34 @@ std::string ToLower(std::string s) {
 
 int GtpToSq(const std::string& tok) {
   std::string t = ToLower(tok);
-  if (t.size() < 2 || t[0] < 'a' || t[0] > 'k') return -1;
+  if (t.size() < 2 || t.size() > 3 || t[0] < 'a' || t[0] > 'k') return -1;
+  int row_num = 0;
+  for (size_t i = 1; i < t.size(); ++i) {
+    const unsigned char d = static_cast<unsigned char>(t[i]);
+    if (d < '0' || d > '9') return -1;
+    row_num = row_num * 10 + int(d - '0');
+  }
   const int c = t[0] - 'a';
-  const int r = std::atoi(t.c_str() + 1) - 1;
+  const int r = row_num - 1;
   if (r < 0 || r >= kHS) return -1;
   return r * kHS + c;
+}
+
+uint8_t ParseGtpColor(const std::string& col) {
+  if (col == "b" || col == "black") return kBlack;
+  if (col == "w" || col == "white") return kWhite;
+  return 0;
+}
+
+bool ParseStrictNonNegInt(const std::string& s, int& out) {
+  if (s.empty() || s.size() > 9) return false;
+  int v = 0;
+  for (char ch : s) {
+    if (ch < '0' || ch > '9') return false;
+    v = v * 10 + (ch - '0');
+  }
+  out = v;
+  return true;
 }
 
 std::string SqToGtp(int sq) {
@@ -74,12 +97,14 @@ std::unique_ptr<GpuMctsEngine> BuildGpuEngine(const std::string& spec, GpuMctsPa
     std::fprintf(stderr, "hexode_gpu: %s\n", err.c_str());
     std::exit(2);
   }
+  p.batch_size = std::clamp(p.batch_size, 1, 512);
+  const int backend_cap = std::max(512, p.batch_size);
   if (kind == "s8" || s8gpu::IsStrip8SpinorFlowBin(path)) {
-    auto gpu = std::make_unique<s8gpu::S8GpuEngine>(path, std::max(512, p.batch_size));
+    auto gpu = std::make_unique<s8gpu::S8GpuEngine>(path, backend_cap);
     return std::make_unique<GpuMctsEngine>(std::move(gpu), p, label);
   }
   if (pdec4gpu::IsStrip7DualStageBin(path)) {
-    auto gpu = std::make_unique<pdec4gpu::PdecS7GpuBackend>(path, std::max(512, p.batch_size));
+    auto gpu = std::make_unique<pdec4gpu::PdecS7GpuBackend>(path, backend_cap);
     return std::make_unique<GpuMctsEngine>(std::move(gpu), p, label);
   }
   std::fprintf(stderr, "hexode_gpu: unsupported checkpoint format '%s' (expected HexODE S7 or S8 SpinorFlow bin)\n",
@@ -102,7 +127,10 @@ void RunSelfBench(GpuMctsEngine& eng, double ms, int n_moves) {
     GpuSearchStats st;
     const HexBoard* prev = (hist.size() >= 2) ? &hist[hist.size() - 2] : nullptr;
     const int mv = eng.Search(b, prev, ms, st, 0);
-    b.Play(mv);
+    if (!b.Play(mv)) {
+      std::fprintf(stderr, "hexode_gpu: RunSelfBench received illegal move %d\n", mv);
+      break;
+    }
     hist.push_back(b);
     tot_ms += st.ms;
     tot_evals += st.evals;
@@ -185,16 +213,33 @@ int main(int argc, char** argv) {
     else if (a == "--wback-exp") base.value_weight_exp = float(std::atof(nx().c_str()));
     else if (a == "--fp16pool") base.pool_fp16 = (std::atoi(nx().c_str()) != 0);
     else if (a == "--threads") { (void)nx(); }
-    else if (a == "--cpu") cpu = std::atoi(nx().c_str());
-    else if (a == "--cpus") {
+    else if (a == "--cpu") {
+      int cid = -1;
+      if (!ParseStrictNonNegInt(nx(), cid) || cid >= CPU_SETSIZE) {
+        std::fprintf(stderr, "hexode_gpu: invalid --cpu value (expected 0..%d)\n", CPU_SETSIZE - 1);
+        return 2;
+      }
+      cpu = cid;
+    } else if (a == "--cpus") {
       for (auto& t : Split(nx(), ',')) {
+        if (t.empty()) continue;
         auto dash = t.find('-');
         if (dash != std::string::npos) {
-          int lo = std::atoi(t.substr(0, dash).c_str());
-          int hi = std::atoi(t.substr(dash + 1).c_str());
+          int lo = -1, hi = -1;
+          if (!ParseStrictNonNegInt(t.substr(0, dash), lo) ||
+              !ParseStrictNonNegInt(t.substr(dash + 1), hi) ||
+              lo > hi || hi >= CPU_SETSIZE) {
+            std::fprintf(stderr, "hexode_gpu: invalid --cpus range '%s' (expected 0..%d)\n", t.c_str(), CPU_SETSIZE - 1);
+            return 2;
+          }
           for (int c = lo; c <= hi; ++c) cpus.push_back(c);
-        } else if (!t.empty()) {
-          cpus.push_back(std::atoi(t.c_str()));
+        } else {
+          int cid = -1;
+          if (!ParseStrictNonNegInt(t, cid) || cid >= CPU_SETSIZE) {
+            std::fprintf(stderr, "hexode_gpu: invalid --cpus id '%s' (expected 0..%d)\n", t.c_str(), CPU_SETSIZE - 1);
+            return 2;
+          }
+          cpus.push_back(cid);
         }
       }
     } else if (a == "--bench-mcts") bench_moves = std::atoi(nx().c_str());
@@ -213,7 +258,9 @@ int main(int argc, char** argv) {
   if (!cpus.empty()) {
     cpu_set_t cs;
     CPU_ZERO(&cs);
-    for (int c : cpus) CPU_SET(c, &cs);
+    for (int c : cpus) {
+      if (c >= 0 && c < CPU_SETSIZE) CPU_SET(c, &cs);
+    }
     pthread_setaffinity_np(pthread_self(), sizeof(cs), &cs);
   }
 
@@ -261,8 +308,8 @@ int main(int argc, char** argv) {
     } else if (cmd == "list_commands") {
       reply(true, "protocol_version\nname\nversion\nlist_commands\nboardsize\nclear_board\nplay\ngenmove\nstats\nquit");
     } else if (cmd == "boardsize") {
-      int sz = (idx + 1 < tok.size()) ? std::atoi(tok[idx + 1].c_str()) : 11;
-      if (sz != 11) {
+      int sz = 11;
+      if (idx + 1 < tok.size() && (!ParseStrictNonNegInt(tok[idx + 1], sz) || sz != 11)) {
         reply(false, "only boardsize 11 supported");
         continue;
       }
@@ -288,14 +335,16 @@ int main(int argc, char** argv) {
         reply(false, "swap not enabled");
         continue;
       }
-      uint8_t side = (col[0] == 'b') ? kBlack : (col[0] == 'w' ? kWhite : 0);
+      uint8_t side = ParseGtpColor(col);
       int sq = GtpToSq(mv);
       if (side == 0 || sq < 0) {
         reply(false, "invalid move");
         continue;
       }
+      const uint8_t prev_to_move = board.to_move;
       board.to_move = side;
       if (!board.Play(sq)) {
+        board.to_move = prev_to_move;
         reply(false, "illegal move");
         continue;
       }
@@ -307,7 +356,7 @@ int main(int argc, char** argv) {
         continue;
       }
       std::string col = ToLower(tok[idx + 1]);
-      uint8_t side = (col[0] == 'b') ? kBlack : (col[0] == 'w' ? kWhite : 0);
+      uint8_t side = ParseGtpColor(col);
       if (side == 0) {
         reply(false, "invalid color");
         continue;

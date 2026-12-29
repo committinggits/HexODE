@@ -147,13 +147,22 @@ struct Model {
     const int n_t = c[19];
     cfg.dt = fc[0];
 
+    if (cfg.hs <= 0 || (cfg.hs & 1) != 0 || cfg.hs > 256 || cfg.m_on < 0 || cfg.m_on > 4096 ||
+        cfg.de_h < 0 || cfg.de_h > 4096 || cfg.do_h < 0 || cfg.do_h > 4096 ||
+        cfg.me < 0 || cfg.me > 8192 || cfg.mo < 0 || cfg.mo > 8192 || cfg.moo < 0 || cfg.moo > 8192 ||
+        cfg.se_r < 0 || cfg.se_r > 4096 || cfg.Hp < 0 || cfg.Hp > 256 || cfg.dh < 0 || cfg.dh > 256 ||
+        cfg.dve < 0 || cfg.dve > 1024 || cfg.dvo < 0 || cfg.dvo > 1024 || cfg.pr < 0 || cfg.pr > 4096) {
+      throw std::runtime_error("pdec3: invalid header dimensions");
+    }
+
     n_params = 0;
     int cnt = 0;
     auto tensor = [&](std::vector<float>& v, size_t expect) {
       uint32_t kind, rows, cols;
       rd(&kind, 4); rd(&rows, 4); rd(&cols, 4);
-      const size_t n = size_t(rows) * cols;
-      if (n != expect) throw std::runtime_error("pdec3: tensor size mismatch");
+      const uint64_t n64 = uint64_t(rows) * uint64_t(cols);
+      if (n64 != uint64_t(expect)) throw std::runtime_error("pdec3: tensor size mismatch");
+      const size_t n = static_cast<size_t>(n64);
       v.assign(n, 0.0f);
       if (kind == 0) {
         rd(v.data(), 4 * n);
@@ -162,8 +171,10 @@ struct Model {
         rd(h.data(), 2 * n);
         for (size_t i = 0; i < n; ++i) v[i] = Fp16ToF32(h[i]);
       } else if (kind == 1) {
+        const size_t sc_bytes = size_t(rows) * 2;
+        if (sc_bytes > buf.size() - off) throw std::runtime_error("pdec3: truncated scale header");
         std::vector<uint16_t> sc(rows);
-        rd(sc.data(), 2 * rows);
+        rd(sc.data(), sc_bytes);
         std::vector<int8_t> q(n);
         rd(q.data(), n);
         for (uint32_t r = 0; r < rows; ++r) {
@@ -607,6 +618,7 @@ inline void Field(const Model& m, const State& st, Workspace& ws, float* Bf) {
   }
   for (int i = 0; i < N; ++i) {
     const int t = st.ct[i];
+    if (t < 0 || t >= 3) throw std::runtime_error("pdec3::Field: invalid cell type");
     const float* A = &m.Ast[size_t(t) * D * D];
     const float hs = (t == 0) ? 1.0f : (t == 1 ? -1.0f : 0.0f);
     for (int a = 0; a < D; ++a) {
@@ -771,6 +783,9 @@ inline void WarmChild(const Model& m, const State& parent, int move_sq_parent, S
         child.X[size_t(De + Do_h + ch) * N + d] = -parent.X[size_t(De + Do_h + ch) * N + s];
       }
     }
+  if (move_sq_parent < 0 || move_sq_parent >= N) {
+    throw std::runtime_error("pdec3::WarmChild: move_sq_parent out of bounds");
+  }
   const int pr = move_sq_parent / C, pc = move_sq_parent % C;
   child.ct[pc * C + pr] = 1;
 }
@@ -1174,7 +1189,10 @@ inline void Readout(const Model& m, const State& st, Workspace& ws, float* logit
     z[2 * De + c] = std::sqrt(s2 * invN + 1e-6f);
   }
   float oh_mean[3] = {0.0f, 0.0f, 0.0f};
-  for (int i = 0; i < N; ++i) oh_mean[st.ct[i]] += 1.0f;
+  for (int i = 0; i < N; ++i) {
+    if (st.ct[i] >= 3) throw std::runtime_error("pdec3::Readout: invalid cell type");
+    oh_mean[st.ct[i]] += 1.0f;
+  }
   for (int q = 0; q < 3; ++q) z[2 * De + Do + q] = oh_mean[q] * invN;
 
   float sv = m.h_bv[0], sm = m.h_bm[0];

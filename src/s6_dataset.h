@@ -64,15 +64,57 @@ struct S6DatasetHost {
     std::vector<uint8_t>  top16_act; // [ns * 16]
     std::vector<float>    top16_p;   // [ns * 16]
 
+    void clear() {
+        hdr = S6DatasetHeader{};
+        ct.clear();
+        pol_f16.clear();
+        value.clear();
+        v_raw.clear();
+        mar_norm.clear();
+        sw.clear();
+        best_idx.clear();
+        best_mask.clear();
+        top16_act.clear();
+        top16_p.clear();
+    }
+
     bool load(const char* path) {
+        clear();
         FILE* f = std::fopen(path, "rb");
         if (!f) return false;
-        if (std::fread(&hdr, sizeof(hdr), 1, f) != 1 || hdr.magic != S6DT_MAGIC || hdr.version != 1) {
+        if (std::fseek(f, 0, SEEK_END) != 0) {
             std::fclose(f);
             return false;
         }
-        const size_t ns = hdr.ns;
-        const size_t N  = hdr.N;
+        const long fsz_raw = std::ftell(f);
+        if (fsz_raw < static_cast<long>(sizeof(S6DatasetHeader)) || std::fseek(f, 0, SEEK_SET) != 0) {
+            std::fclose(f);
+            return false;
+        }
+        const uint64_t fsz = static_cast<uint64_t>(fsz_raw);
+
+        if (std::fread(&hdr, sizeof(hdr), 1, f) != 1 || hdr.magic != S6DT_MAGIC || hdr.version != 1) {
+            std::fclose(f);
+            clear();
+            return false;
+        }
+        if (hdr.R == 0 || hdr.C == 0 || hdr.R > 64 || hdr.C > 64 ||
+            uint64_t(hdr.R) * uint64_t(hdr.C) != uint64_t(hdr.N)) {
+            std::fclose(f);
+            clear();
+            return false;
+        }
+        const uint64_t ns64 = hdr.ns;
+        const uint64_t N64 = hdr.N;
+        const uint64_t bytes_per_sample = 4u * N64 + 17u + 16u + 64u;  // ct(N)+pol(2N)+val/vraw/mar/sw(16)+best(1)+mask(N)+top16(16+64)
+        if (ns64 > (fsz - sizeof(S6DatasetHeader)) / bytes_per_sample) {
+            std::fclose(f);
+            clear();
+            return false;
+        }
+
+        const size_t ns = static_cast<size_t>(ns64);
+        const size_t N  = static_cast<size_t>(N64);
         ct.resize(ns * N);
         pol_f16.resize(ns * N);
         value.resize(ns);
@@ -95,6 +137,7 @@ struct S6DatasetHost {
             std::fread(top16_act.data(), sizeof(uint8_t),  top16_act.size(), f) == top16_act.size() &&
             std::fread(top16_p.data(),   sizeof(float),    top16_p.size(),   f) == top16_p.size();
         std::fclose(f);
+        if (!ok) clear();
         return ok;
     }
 };

@@ -247,7 +247,9 @@ static inline void LoadPdecV4(const std::string& path, pdec3::Model& mdl, V4Meta
   uint32_t ver = 0, ncfg = 0;
   rd(&ver, 4);
   rd(&ncfg, 4);
-  if (ver != 4 || ncfg < 38) throw std::runtime_error("pdec4: unsupported version/ncfg");
+  if (ver != 4 || ncfg < 38 || ncfg > 4096u || size_t(ncfg) * 4 > buf.size() - off) {
+    throw std::runtime_error("pdec4: unsupported version/ncfg");
+  }
   std::vector<int32_t> iv(ncfg);
   rd(iv.data(), size_t(ncfg) * 4);
   float fc[8];
@@ -296,6 +298,15 @@ static inline void LoadPdecV4(const std::string& path, pdec3::Model& mdl, V4Meta
   const float ls2_cap = fc[3];
   const float phi4_huber_a = fc[4];
 
+  if (cf.hs <= 0 || (cf.hs & 1) != 0 || cf.hs > 256 || cf.m_on < 0 || cf.m_on > 4096 ||
+      cf.de_h < 0 || cf.de_h > 4096 || cf.do_h < 0 || cf.do_h > 4096 ||
+      cf.me < 0 || cf.me > 8192 || cf.mo < 0 || cf.mo > 8192 || cf.moo < 0 || cf.moo > 8192 ||
+      cf.se_r < 0 || cf.se_r > 4096 || se_pm_r < 0 || se_pm_r > 4096 ||
+      cf.Hp < 0 || cf.Hp > 256 || cf.dh < 0 || cf.dh > 256 ||
+      cf.dve < 0 || cf.dve > 1024 || cf.dvo < 0 || cf.dvo > 1024 ||
+      cf.pr < 0 || cf.pr > 4096 || n_tensors < 0 || n_tensors > 4096) {
+    throw std::runtime_error("pdec4: invalid header dimensions");
+  }
   if (freeze_cubic_in || reservoir_mode) {
     throw std::runtime_error("pdec4: frozen-bulk reservoir checkpoints not supported in fast MCTS loader");
   }
@@ -351,12 +362,16 @@ static inline void LoadPdecV4(const std::string& path, pdec3::Model& mdl, V4Meta
   int n_read = 0;
   mdl.n_params = 0;
   auto rd_t = [&](std::vector<float>& dst, int expect_n) {
+    if (expect_n < 0) {
+      throw std::runtime_error("pdec4: negative expected tensor size at #" + std::to_string(n_read));
+    }
     uint32_t kind = 0, rows = 0, cols = 0;
     rd(&kind, 4); rd(&rows, 4); rd(&cols, 4);
-    const size_t n = size_t(rows) * cols;
-    if (int(n) != expect_n)
+    const uint64_t n64 = uint64_t(rows) * uint64_t(cols);
+    if (n64 != uint64_t(expect_n))
       throw std::runtime_error("pdec4: tensor size mismatch at #" + std::to_string(n_read) +
-                               " (got " + std::to_string(n) + ", expect " + std::to_string(expect_n) + ")");
+                               " (got " + std::to_string(n64) + ", expect " + std::to_string(expect_n) + ")");
+    const size_t n = static_cast<size_t>(n64);
     dst.resize(n);
     if (kind == 0) {
       rd(dst.data(), n * 4);
@@ -367,6 +382,9 @@ static inline void LoadPdecV4(const std::string& path, pdec3::Model& mdl, V4Meta
       meta.n_payload_bytes += int(n * 2);
       for (size_t i = 0; i < n; ++i) dst[i] = pdec3::Fp16ToF32(h[i]);
     } else if (kind == 1) {
+      if (size_t(rows) * 2 > buf.size() - off) {
+        throw std::runtime_error("pdec4: truncated scale header at #" + std::to_string(n_read));
+      }
       std::vector<uint16_t> sh(rows);
       std::vector<int8_t> q(n);
       rd(sh.data(), size_t(rows) * 2);

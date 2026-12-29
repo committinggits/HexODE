@@ -101,21 +101,33 @@ constexpr float kLog2E = 1.44269504088896340736f;
   } while (0)
 
 __device__ __forceinline__ float FastTanh(float x) {
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800 && !defined(HEXODE_PTX_PORTABLE_FALLBACK)
   float y;
   asm("tanh.approx.f32 %0, %1;" : "=f"(y) : "f"(x));
   return y;
+#else
+  return tanhf(x);
+#endif
 }
 
 __device__ __forceinline__ float FastExp2(float x) {
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800 && !defined(HEXODE_PTX_PORTABLE_FALLBACK)
   float y;
   asm("ex2.approx.ftz.f32 %0, %1;" : "=f"(y) : "f"(x));
   return y;
+#else
+  return exp2f(x);
+#endif
 }
 
 __device__ __forceinline__ float FastRsqrt(float x) {
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800 && !defined(HEXODE_PTX_PORTABLE_FALLBACK)
   float y;
   asm("rsqrt.approx.f32 %0, %1;" : "=f"(y) : "f"(x));
   return y;
+#else
+  return rsqrtf(x);
+#endif
 }
 
 __device__ __forceinline__ float4 LdF4(const float* p) {
@@ -2372,13 +2384,20 @@ PdecS7GpuBackend::PdecS7GpuBackend(const std::string& model_path, int max_batch)
   int32_t K_cat = s7train::kS7Kcat, Kw_cat = s7train::kS7Kwcat;
   {
     std::ifstream f(model_path, std::ios::binary | std::ios::ate);
-    n_bytes_file = int(f.tellg());
+    if (!f) throw std::runtime_error("PdecS7GpuBackend: cannot reopen " + model_path);
+    const std::streampos fsz = f.tellg();
+    if (fsz < 16) throw std::runtime_error("PdecS7GpuBackend: truncated header in " + model_path);
+    n_bytes_file = int(fsz);
     f.seekg(12);
     uint32_t ncfg = 0;
     f.read(reinterpret_cast<char*>(&ncfg), 4);
+    if (!f || ncfg < 13u || ncfg > 4096u || size_t(ncfg) * 4 + 16 + sizeof(fc) > size_t(fsz)) {
+      throw std::runtime_error("PdecS7GpuBackend: invalid header ncfg in " + model_path);
+    }
     std::vector<int32_t> iv(ncfg);
-    f.read(reinterpret_cast<char*>(iv.data()), size_t(ncfg) * 4);
+    f.read(reinterpret_cast<char*>(iv.data()), std::streamsize(size_t(ncfg) * 4));
     f.read(reinterpret_cast<char*>(fc), sizeof(fc));
+    if (!f) throw std::runtime_error("PdecS7GpuBackend: failed reading header in " + model_path);
     K_pde = iv[1]; Kw_pde = iv[2]; K_cat = iv[11]; Kw_cat = iv[12];
   }
 
@@ -2772,6 +2791,9 @@ void PdecS7GpuBackend::CopyPoolSlot(int dst_sid, int src_sid) {
 }
 
 void PdecS7GpuBackend::DownloadPoolState(int sid, float* host_state_out) {
+  if (!impl_->d_pool || sid < 0 || sid >= pool_cap_) {
+    throw std::runtime_error("PdecS7GpuBackend::DownloadPoolState: sid out of bounds");
+  }
   const int n_s = kS7D * kMaxCells;
   const int n_x = 2 * kS7Dtot * kMaxCells;
   const uint8_t* p = impl_->d_pool + size_t(sid) * impl_->pool_slot_bytes;
@@ -2782,6 +2804,7 @@ void PdecS7GpuBackend::DownloadPoolState(int sid, float* host_state_out) {
   } else {
     const __half* hx = reinterpret_cast<const __half*>(p + size_t(n_s) * sizeof(float));
     k_s7_f16_to_f32<<<(n_x + 255) / 256, 256, 0, impl_->stream>>>(hx, impl_->d_tmp_x_f32, n_x);
+    CUDA_CHECK_S7(cudaGetLastError());
     CUDA_CHECK_S7(cudaMemcpyAsync(host_state_out + n_s, impl_->d_tmp_x_f32,
                                   size_t(n_x) * sizeof(float), cudaMemcpyDeviceToHost, impl_->stream));
   }
@@ -2789,6 +2812,9 @@ void PdecS7GpuBackend::DownloadPoolState(int sid, float* host_state_out) {
 }
 
 void PdecS7GpuBackend::UploadPoolState(int sid, const float* host_state_in) {
+  if (!impl_->d_pool || sid < 0 || sid >= pool_cap_) {
+    throw std::runtime_error("PdecS7GpuBackend::UploadPoolState: sid out of bounds");
+  }
   const int n_s = kS7D * kMaxCells;
   const int n_x = 2 * kS7Dtot * kMaxCells;
   uint8_t* p = impl_->d_pool + size_t(sid) * impl_->pool_slot_bytes;
@@ -2801,6 +2827,7 @@ void PdecS7GpuBackend::UploadPoolState(int sid, const float* host_state_in) {
     CUDA_CHECK_S7(cudaMemcpyAsync(impl_->d_tmp_x_f32, host_state_in + n_s,
                                   size_t(n_x) * sizeof(float), cudaMemcpyHostToDevice, impl_->stream));
     k_s7_f32_to_f16<<<(n_x + 255) / 256, 256, 0, impl_->stream>>>(impl_->d_tmp_x_f32, hx, n_x);
+    CUDA_CHECK_S7(cudaGetLastError());
   }
   CUDA_CHECK_S7(cudaStreamSynchronize(impl_->stream));
 }
@@ -2823,8 +2850,9 @@ void PdecS7GpuBackend::EvalBatchDual(int S, int B, const uint8_t* ct_batch, cons
   const int sf = kS7StateChannels * N;
 
   if ((init_states || out_states) && B > impl_->flat_state_cap) {
-    if (impl_->d_init_flat) CUDA_CHECK_S7(cudaFree(impl_->d_init_flat));
-    if (impl_->d_out_flat) CUDA_CHECK_S7(cudaFree(impl_->d_out_flat));
+    if (impl_->d_init_flat) { CUDA_CHECK_S7(cudaFree(impl_->d_init_flat)); impl_->d_init_flat = nullptr; }
+    if (impl_->d_out_flat) { CUDA_CHECK_S7(cudaFree(impl_->d_out_flat)); impl_->d_out_flat = nullptr; }
+    impl_->flat_state_cap = 0;
     const size_t sz = size_t(B) * size_t(kS7StateChannels * kMaxCells) * sizeof(float);
     CUDA_CHECK_S7(cudaMalloc(&impl_->d_init_flat, sz));
     CUDA_CHECK_S7(cudaMalloc(&impl_->d_out_flat, sz));
@@ -2917,18 +2945,22 @@ void PdecS7GpuBackend::EvalTreeBatch(int B, const uint8_t* ct_batch, const Batch
 
 double PdecS7GpuBackend::BenchKernelUs(int S, int B, int kp, int kc, bool is_warm, bool use_pool, int reps, int warmup) {
   if (B <= 0 || B > impl_->max_batch) throw std::runtime_error("PdecS7GpuBackend::BenchKernelUs: invalid B");
+  if (reps <= 0) throw std::runtime_error("PdecS7GpuBackend::BenchKernelUs: reps must be > 0");
   if (use_pool && (!impl_->d_pool || pool_cap_ < 2 * B)) {
     throw std::runtime_error("PdecS7GpuBackend::BenchKernelUs: state pool too small");
   }
   if (!use_pool && B > impl_->flat_state_cap) {
-    if (impl_->d_init_flat) CUDA_CHECK_S7(cudaFree(impl_->d_init_flat));
-    if (impl_->d_out_flat) CUDA_CHECK_S7(cudaFree(impl_->d_out_flat));
+    if (impl_->d_init_flat) { CUDA_CHECK_S7(cudaFree(impl_->d_init_flat)); impl_->d_init_flat = nullptr; }
+    if (impl_->d_out_flat) { CUDA_CHECK_S7(cudaFree(impl_->d_out_flat)); impl_->d_out_flat = nullptr; }
+    impl_->flat_state_cap = 0;
     const size_t sz = size_t(B) * size_t(kS7StateChannels * kMaxCells) * sizeof(float);
     CUDA_CHECK_S7(cudaMalloc(&impl_->d_init_flat, sz));
     CUDA_CHECK_S7(cudaMalloc(&impl_->d_out_flat, sz));
     CUDA_CHECK_S7(cudaMemset(impl_->d_init_flat, 0, sz));
     impl_->flat_state_cap = B;
   }
+  const int N = (S == 9) ? 81 : kMaxCells;
+  CUDA_CHECK_S7(cudaMemsetAsync(impl_->d_ct[0], 2, size_t(B) * size_t(N), impl_->stream));
 
   const int kc_a = kc >> 1;
   const int kc_b = kc - kc_a;
@@ -2983,6 +3015,11 @@ double PdecS7GpuBackend::BenchKernelUs(int S, int B, int kp, int kc, bool is_war
 }
 
 double PdecS7GpuBackend::BenchTreeE2eUs(int B, int kp, int kc, bool is_warm, int reps, int warmup) {
+  if (B <= 0 || B > impl_->max_batch) throw std::runtime_error("PdecS7GpuBackend::BenchTreeE2eUs: invalid B");
+  if (reps <= 0) throw std::runtime_error("PdecS7GpuBackend::BenchTreeE2eUs: reps must be > 0");
+  if (!impl_->d_pool || pool_cap_ < 2 * B) {
+    throw std::runtime_error("PdecS7GpuBackend::BenchTreeE2eUs: state pool too small");
+  }
   std::vector<uint8_t> ct(static_cast<size_t>(B) * kMaxCells, 2);
   std::vector<BatchTask> tk(static_cast<size_t>(B));
   for (int i = 0; i < B; ++i) {

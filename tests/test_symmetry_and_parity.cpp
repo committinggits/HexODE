@@ -368,10 +368,11 @@ bool CheckRulesAndSolvers() {
   {
     HexBoard b;
     b.Reset();
-    for (int r = 0; r <= 9; ++r) b.cell[r * 11 + 5] = kBlack;
-    b.n_stones = 10;
+    for (int r = 0; r <= 9; ++r) {
+      b.to_move = kBlack;
+      if (!b.Play(r * 11 + 5)) return false;
+    }
     b.to_move = kWhite;
-    b.winner = 0;
     if (!HasTwoBridgeWin(b, kBlack) || HasTwoBridgeWin(b, kWhite)) {
       std::fprintf(stderr, "FAIL [vc] failed to prove 2-bridge Black win\n");
       return false;
@@ -389,16 +390,23 @@ bool CheckRulesAndSolvers() {
   {
     HexBoard b;
     b.Reset();
-    int stones = 0;
     for (int r = 0; r < 11; ++r) {
-      if (r != 5) { b.cell[r * 11 + 5] = kBlack; ++stones; }
+      if (r != 5) {
+        b.to_move = kBlack;
+        if (!b.Play(r * 11 + 5)) return false;
+      }
     }
     for (int c = 0; c < 11; ++c) {
-      if (c != 5) { b.cell[5 * 11 + c] = kWhite; ++stones; }
+      if (c != 5) {
+        b.to_move = kWhite;
+        if (!b.Play(5 * 11 + c)) return false;
+      }
     }
-    b.n_stones = uint8_t(stones);
     b.to_move = kBlack;
-    b.winner = 0;
+    if (b.FindWinningMove() != 5 * 11 + 5) {
+      std::fprintf(stderr, "FAIL [rules] FindWinningMove expected 60, got %d\n", b.FindWinningMove());
+      return false;
+    }
     DfpnSolver solver;
     const DfpnResult dr = solver.Solve(b, 50.0, 20000);
     if (dr.outcome != kDfpnWin || dr.win_move != 5 * 11 + 5) {
@@ -414,15 +422,17 @@ bool CheckRulesAndSolvers() {
     b.Reset();
     // Black chain at (1,5), (3,4), (5,3), (7,2), (9,1): alternating 2-bridges from top edge to bottom edge
     const int pts[][2] = {{1,5}, {3,4}, {5,3}, {7,2}, {9,1}};
-    for (auto& pt : pts) b.cell[pt[0] * 11 + pt[1]] = kBlack;
+    for (auto& pt : pts) {
+      b.to_move = kBlack;
+      if (!b.Play(pt[0] * 11 + pt[1])) return false;
+    }
     // Place 4 non-interfering White stones on the far right so stone count >= 2*min_stones_player-1
-    b.cell[0 * 11 + 10] = kWhite;
-    b.cell[2 * 11 + 10] = kWhite;
-    b.cell[4 * 11 + 10] = kWhite;
-    b.cell[6 * 11 + 10] = kWhite;
-    b.n_stones = 9;
+    const int wpts[] = {0 * 11 + 10, 2 * 11 + 10, 4 * 11 + 10, 6 * 11 + 10};
+    for (int wsq : wpts) {
+      b.to_move = kWhite;
+      if (!b.Play(wsq)) return false;
+    }
     b.to_move = kWhite;
-    b.winner = 0;
     HSearchConfig cfg;
     cfg.max_ops = 24000;
     cfg.max_carrier = 16;

@@ -1030,8 +1030,8 @@ inline void LoadPdecS7RawParams(const char* path, std::vector<float>& params) {
     if (std::memcmp(magic, "PDEC1\0\0\0", 8) != 0) throw std::runtime_error("LoadPdecS7RawParams: bad magic");
     uint32_t ver = 0, ncfg = 0;
     rd(&ver, 4); rd(&ncfg, 4);
-    if (ver != 4 || ncfg < uint32_t(kS7HeaderNcfg)) {
-        throw std::runtime_error("LoadPdecS7RawParams: requires PDEC1 ver=4 ncfg>=55");
+    if (ver != 4 || ncfg < uint32_t(kS7HeaderNcfg) || ncfg > 4096u || size_t(ncfg) * 4 > buf.size() - off) {
+        throw std::runtime_error("LoadPdecS7RawParams: requires PDEC1 ver=4 valid ncfg>=55");
     }
     std::vector<int32_t> iv(ncfg);
     rd(iv.data(), size_t(ncfg) * 4);
@@ -1051,39 +1051,47 @@ inline void LoadPdecS7RawParams(const char* path, std::vector<float>& params) {
         const auto& sp = S7Param(static_cast<ParamId>(i));
         uint32_t kind = 0, rows = 0, cols = 0;
         rd(&kind, 4); rd(&rows, 4); rd(&cols, 4);
-        const int n = int(rows * cols);
-        if (n != sp.numel) {
+        const uint64_t n64 = uint64_t(rows) * uint64_t(cols);
+        if (n64 != uint64_t(sp.numel)) {
             throw std::runtime_error(std::string("LoadPdecS7RawParams: size mismatch on ") + sp.name);
         }
+        const int n = sp.numel;
         float* dst = params.data() + sp.offset;
         if (kind == 0) {
             rd(dst, size_t(n) * 4);
         } else if (kind == 2) {
-            std::vector<uint16_t> h(n);
+            std::vector<uint16_t> h(static_cast<size_t>(n));
             rd(h.data(), size_t(n) * 2);
-            for (int j = 0; j < n; ++j) dst[j] = Fp16BitsToF32(h[j]);
+            for (int j = 0; j < n; ++j) dst[j] = Fp16BitsToF32(h[size_t(j)]);
         } else if (kind == 1) {
-            std::vector<uint16_t> sh(rows);
-            std::vector<int8_t> q(n);
+            if (rows == 0 || cols == 0) {
+                throw std::runtime_error(std::string("LoadPdecS7RawParams: zero shape on ") + sp.name);
+            }
+            std::vector<uint16_t> sh(static_cast<size_t>(rows));
+            std::vector<int8_t> q(static_cast<size_t>(n));
             rd(sh.data(), size_t(rows) * 2);
             rd(q.data(), size_t(n));
             for (uint32_t r = 0; r < rows; ++r) {
-                const float s = Fp16BitsToF32(sh[r]);
+                const float s = Fp16BitsToF32(sh[size_t(r)]);
                 for (uint32_t c = 0; c < cols; ++c) dst[size_t(r) * cols + c] = float(q[size_t(r) * cols + c]) * s;
             }
         } else if (kind == 3) {
-            const int g = (nf4_g > 0) ? nf4_g : int(cols);
+            const uint64_t g64 = (nf4_g > 0) ? uint64_t(nf4_g) : uint64_t(cols);
+            if (g64 == 0 || (uint64_t(n) % g64) != 0 || (n & 1) != 0) {
+                throw std::runtime_error(std::string("LoadPdecS7RawParams: bad NF4 shape/group on ") + sp.name);
+            }
+            const int g = int(g64);
             const int ng = n / g;
-            std::vector<uint16_t> sh(ng);
-            std::vector<uint8_t> pk(n / 2);
+            std::vector<uint16_t> sh(static_cast<size_t>(ng));
+            std::vector<uint8_t> pk(static_cast<size_t>(n / 2));
             rd(sh.data(), size_t(ng) * 2);
             rd(pk.data(), size_t(n / 2));
             for (int gr = 0; gr < ng; ++gr) {
-                const float s = Fp16BitsToF32(sh[gr]);
+                const float s = Fp16BitsToF32(sh[size_t(gr)]);
                 const int base = gr * g;
                 for (int k = 0; k < g; ++k) {
                     const int pos = base + k;
-                    const uint8_t b = pk[pos >> 1];
+                    const uint8_t b = pk[size_t(pos >> 1)];
                     const uint8_t nib = (pos & 1) ? (b >> 4) : (b & 0x0Fu);
                     dst[pos] = kQloraNf4Lut[nib] * s;
                 }
@@ -1099,7 +1107,10 @@ inline void SavePdecS7Bin(const char* path, const float* params, bool quant,
                           int* out_payload_bytes = nullptr, float* out_deq_params = nullptr) {
     std::ofstream f(path, std::ios::binary);
     if (!f) throw std::runtime_error(std::string("SavePdecS7Bin: cannot open ") + path);
-    auto wr = [&](const void* p, size_t n) { f.write(reinterpret_cast<const char*>(p), n); };
+    auto wr = [&](const void* p, size_t n) {
+        f.write(reinterpret_cast<const char*>(p), std::streamsize(n));
+        if (!f) throw std::runtime_error(std::string("SavePdecS7Bin: write failed for ") + path);
+    };
 
     const char magic[8] = {'P','D','E','C','1','\0','\0','\0'};
     const uint32_t ver = 4, ncfg = kS7HeaderNcfg;
@@ -1154,10 +1165,10 @@ inline void SavePdecS7Bin(const char* path, const float* params, bool quant,
             wr(pk.data(), pk.size());
             payload_bytes += int(sc.size() * 2 + pk.size());
         } else if (sp.store_kind == SK_F16) {
-            std::vector<uint16_t> h(sp.numel);
+            std::vector<uint16_t> h(static_cast<size_t>(sp.numel));
             for (int j = 0; j < sp.numel; ++j) {
-                h[j] = F32ToFp16Bits(src[j]);
-                if (deq) deq[j] = Fp16BitsToF32(h[j]);
+                h[size_t(j)] = F32ToFp16Bits(src[j]);
+                if (deq) deq[j] = Fp16BitsToF32(h[size_t(j)]);
             }
             const uint32_t rec[3] = {2u, rows, cols};
             wr(rec, 12);
@@ -1165,15 +1176,15 @@ inline void SavePdecS7Bin(const char* path, const float* params, bool quant,
             payload_bytes += sp.numel * 2;
         } else {
             // SK_ROW_I8 or SK_VEC_I8 -> kind == 1
-            std::vector<uint16_t> sh(rows);
-            std::vector<int8_t> q(sp.numel);
+            std::vector<uint16_t> sh(static_cast<size_t>(rows));
+            std::vector<int8_t> q(static_cast<size_t>(sp.numel));
             for (uint32_t r = 0; r < rows; ++r) {
                 float mx = 0.0f;
                 for (uint32_t c = 0; c < cols; ++c) mx = std::max(mx, std::fabs(src[size_t(r) * cols + c]));
                 const float s_raw = std::max(mx / 127.0f, 1e-8f);
                 const uint16_t s16 = F32ToFp16Bits(s_raw);
                 const float s = std::max(Fp16BitsToF32(s16), 1e-8f);
-                sh[r] = s16;
+                sh[size_t(r)] = s16;
                 for (uint32_t c = 0; c < cols; ++c) {
                     const float v = src[size_t(r) * cols + c] / s;
                     int qi = int(std::nearbyint(v));
@@ -1189,6 +1200,8 @@ inline void SavePdecS7Bin(const char* path, const float* params, bool quant,
             payload_bytes += int(rows * 2 + sp.numel);
         }
     }
+    f.flush();
+    if (!f) throw std::runtime_error(std::string("SavePdecS7Bin: flush failed for ") + path);
     if (quant && payload_bytes != kS7ExactPackedBytes) {
         throw std::runtime_error("SavePdecS7Bin: payload byte count mismatch!");
     }

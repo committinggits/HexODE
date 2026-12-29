@@ -814,6 +814,8 @@ class GpuMctsEngine {
       if (async_win_move < 0 && hw >= 0 && root_board_.Legal(hw)) async_win_move = hw;
       if (p_.use_weighted_backup) FlushDirtyWeightedStats();
       if (async_win_move >= 0 && root_board_.Legal(async_win_move)) {
+        last_root_exact_proved_ = 1;
+        last_root_exact_win_mv_ = int8_t(async_win_move);
         ++st.dfpn_solved;
         st.best_visits = std::max(1, st.best_visits);
         st.root_q = 1.0f;
@@ -1627,8 +1629,8 @@ class GpuMctsEngine {
           if (c.proven > 0) continue;
           const int cN = c.N;
           const int cVL = int(c.vloss_cnt);
-          if (cN > 0 || cVL > 0) {
-            const float totN = float(cN) + float(cVL) * vl;
+          const float totN = float(cN) + float(cVL) * vl;
+          if (totN > 0.0f) {
             const float q = -(c.W + float(cVL) * vl) / totN;
             s = q + cp_sq * ep[i].prior / (1.0f + totN);
           } else {

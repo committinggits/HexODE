@@ -23,7 +23,8 @@ CPU_HDRS := $(CORE_HDRS) $(MODEL_HDRS) src/mcts.h src/pdec_v3_fast.h \
             src/pdec_v3_adapter.h src/s8_spinorflow_fast.h
 GPU_HDRS := $(CORE_HDRS) $(MODEL_HDRS) src/pdec_v4_fused.cuh src/pdec_s7_fused.cuh \
             src/s8_gpu_infer.cuh src/s8_spinorflow_l2fp16_ptx.cuh src/gpu_mcts.h
-TRAIN_HDRS := src/s7_train_common.cuh src/s7_param_spec.h src/s6_dataset.h src/s7_selfplay_common.h
+TRAIN_HDRS := src/s7_train_common.cuh src/s7_param_spec.h src/s6_dataset.h src/s7_selfplay_common.h \
+              src/pdec_v4_fused.cuh src/hex_core.h
 SELFPLAY_HDRS := $(CORE_HDRS) src/gpu_mcts.h src/pdec_v4_fused.cuh src/pdec_s7_fused.cuh \
                  src/s6_dataset.h src/s7_param_spec.h src/s7_selfplay_common.h
 
@@ -47,10 +48,10 @@ hexode_cpu: src/hexode_cpu.cpp $(CPU_HDRS)
 # -----------------------------------------------------------------------------
 gpu: hexode_gpu
 
-$(BUILD_DIR)/pdec_s7_fused.o: src/pdec_s7_fused.cu src/pdec_s7_fused.cuh src/pdec_v4_fused.cuh src/pdec_v6_irrep_pack.h src/s7_param_spec.h | $(BUILD_DIR)
+$(BUILD_DIR)/pdec_s7_fused.o: src/pdec_s7_fused.cu src/pdec_s7_fused.cuh src/pdec_v4_fused.cuh src/pdec_v6_irrep_pack.h src/pdec_v4_loader.h src/pdec_v3_ref.h src/s7_param_spec.h | $(BUILD_DIR)
 	$(NVCC) $(NVCC_FLAGS) -c src/pdec_s7_fused.cu -o $@
 
-$(BUILD_DIR)/s8_gpu_infer_l2fp16.o: src/s8_gpu_infer_l2fp16.cu src/s8_gpu_infer.cuh src/s8_spinorflow_l2fp16_ptx.cuh src/s8_spec.h src/pdec_v4_fused.cuh src/pdec_v6_irrep_pack.h | $(BUILD_DIR)
+$(BUILD_DIR)/s8_gpu_infer_l2fp16.o: src/s8_gpu_infer_l2fp16.cu src/s8_gpu_infer.cuh src/s8_spinorflow_l2fp16_ptx.cuh src/s8_spec.h src/pdec_v4_fused.cuh src/pdec_v6_irrep_pack.h src/pdec_v4_loader.h src/pdec_v3_ref.h | $(BUILD_DIR)
 	$(NVCC) $(NVCC_FLAGS) -c src/s8_gpu_infer_l2fp16.cu -o $@
 
 hexode_gpu: $(BUILD_DIR)/pdec_s7_fused.o $(BUILD_DIR)/s8_gpu_infer_l2fp16.o src/hexode_gpu.cpp $(GPU_HDRS)
@@ -96,22 +97,28 @@ $(BUILD_DIR)/test_s7_selfplay_cpu: tests/test_s7_selfplay_cpu.cpp $(CORE_HDRS) s
 $(BUILD_DIR)/test_gpu_mcts_cpu: tests/test_gpu_mcts_cpu.cpp $(CORE_HDRS) src/gpu_mcts.h src/pdec_v4_fused.cuh src/pdec_v3_fast.h src/pdec_v4_loader.h src/pdec_v3_ref.h | $(BUILD_DIR)
 	$(CXX) $(CXX_TEST_STRICT) tests/test_gpu_mcts_cpu.cpp -lpthread -o $@
 
-test: cpu $(BUILD_DIR)/test_s7_spec_cpu $(BUILD_DIR)/test_symmetry_and_parity $(BUILD_DIR)/test_s7_selfplay_cpu $(BUILD_DIR)/test_gpu_mcts_cpu
-	@echo "=== [1/5] S7 Parameter Spec & NF4 Bit-Roundtrip Test ==="
+$(BUILD_DIR)/test_hardening_cpu: tests/test_hardening_cpu.cpp $(CORE_HDRS) $(MODEL_HDRS) src/gpu_mcts.h src/pdec_v4_fused.cuh src/s7_selfplay_common.h | $(BUILD_DIR)
+	$(CXX) $(CXX_TEST_STRICT) tests/test_hardening_cpu.cpp -lpthread -o $@
+
+test: cpu $(BUILD_DIR)/test_hardening_cpu $(BUILD_DIR)/test_s7_spec_cpu $(BUILD_DIR)/test_symmetry_and_parity $(BUILD_DIR)/test_s7_selfplay_cpu $(BUILD_DIR)/test_gpu_mcts_cpu
+	@echo "=== [1/6] Binary Parser, Broker, MCTS & CLI Hardening Regression Suite ==="
+	./$(BUILD_DIR)/test_hardening_cpu
+	@echo "=== [2/6] S7 Parameter Spec & NF4 Bit-Roundtrip Test ==="
 	./$(BUILD_DIR)/test_s7_spec_cpu
-	@echo "=== [2/5] C_2 x sigma Symmetry, AVX2 vs FP64 Parity (3 Models / 204 Vectors) & Solver Suite ==="
+	@echo "=== [3/6] C_2 x sigma Symmetry, AVX2 vs FP64 Parity (3 Models / 204 Vectors) & Solver Suite ==="
 	./$(BUILD_DIR)/test_symmetry_and_parity \
 		weights/hexode_champion_128k.bin data/ref_vectors_champion.bin \
 		weights/hexode_s7_28ep_128k.bin data/ref_vectors_s7.bin \
 		weights/hexode_s8_spinorflow_128k.bin data/ref_vectors_s8.bin
-	@echo "=== [3/5] RL Self-Play Broker, Fair50 Exclusion, Anti-Mirage & S6DT Roundtrip Suite ==="
+	@echo "=== [4/6] RL Self-Play Broker, Fair50 Exclusion, Anti-Mirage & S6DT Roundtrip Suite ==="
 	./$(BUILD_DIR)/test_s7_selfplay_cpu
-	@echo "=== [4/5] GPU MCTS Engine 100% CPU-Only Soundness & Hetero Pool Suite (30/30) ==="
+	@echo "=== [5/6] GPU MCTS Engine 100% CPU-Only Soundness & Hetero Pool Suite (30/30) ==="
 	./$(BUILD_DIR)/test_gpu_mcts_cpu weights/hexode_champion_128k.bin data/sample_endgames.csv
-	@echo "=== [5/5] hexode_cpu 1-Move GTP Smoke Test (weights/hexode_champion_128k.bin) ==="
+	@echo "=== [6/6] hexode_cpu 1-Move GTP Smoke Test (weights/hexode_champion_128k.bin) ==="
 	@printf 'boardsize 11\nclear_board\nplay b f6\nplay w g5\ngenmove b\nstats\nquit\n' \
 		| ./hexode_cpu --engine pdec4:weights/hexode_champion_128k.bin:parent:kp=4:kc=3:ref=6:reuse:full --ms 100 \
-		| tee $(BUILD_DIR)/gtp_smoke.out
+		> $(BUILD_DIR)/gtp_smoke.out
+	@cat $(BUILD_DIR)/gtp_smoke.out
 	@grep -qE '^= [a-k](10|11|[1-9])$$' $(BUILD_DIR)/gtp_smoke.out
 	@echo "[GTP SMOKE PASS] Legal move emitted by hexode_cpu with weights/hexode_champion_128k.bin."
 	@rm -f $(BUILD_DIR)/gtp_smoke.out

@@ -33,17 +33,21 @@ struct Bit128 {
   constexpr Bit128(uint64_t l, uint64_t h) : lo(l), hi(h) {}
 
   static inline Bit128 Single(int i) {
+    if (i < 0 || i >= 128) return Bit128(0ULL, 0ULL);
     return (i < 64) ? Bit128(1ULL << i, 0ULL) : Bit128(0ULL, 1ULL << (i - 64));
   }
   inline void Set(int i) {
+    if (i < 0 || i >= 128) return;
     if (i < 64) lo |= (1ULL << i);
     else hi |= (1ULL << (i - 64));
   }
   inline void Clear(int i) {
+    if (i < 0 || i >= 128) return;
     if (i < 64) lo &= ~(1ULL << i);
     else hi &= ~(1ULL << (i - 64));
   }
   inline bool Test(int i) const {
+    if (i < 0 || i >= 128) return false;
     return (i < 64) ? ((lo >> i) & 1ULL) != 0 : ((hi >> (i - 64)) & 1ULL) != 0;
   }
   inline bool Empty() const { return (lo | hi) == 0; }
@@ -406,6 +410,7 @@ inline void RunPlayerHSearchTB(const uint8_t raw_tb[kHN], const HSearchConfig& c
       sl.n = uint8_t(ws_cnt);
     }
 
+    if (a < 0 || a >= kMaxV || b < 0 || b >= kMaxV) return;
     ws.vc_nbr[a].Set(b);
     ws.vc_nbr[b].Set(a);
     if (pop == 0) {
